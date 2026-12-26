@@ -53,6 +53,18 @@ function statusBadge(val) {
   return `<span class="badge b-info">${safe}</span>`;
 }
 
+function actionLabel(actionType) {
+  const map = {
+    REQUEST_CHECK_READING: "EL28 Kontrollablesung",
+    OPEN_MAKO_CLARIFICATION: "EMMA MaKo <24h",
+    VERIFY_METER_SWAP: "EG31 Gerätewechsel",
+    RELEASE_ISU_BLOCK: "ERCH Freigabe",
+    APPROVE_PO: "MM Freigabe",
+    REPLENISH_STOCK: "EWM Nachbestellung",
+    ESCALATE_TICKET: "P1 Eskalation",
+  };
+  return map[actionType] || actionType || "Aktion";
+}
 function switchTab(tabId) {
   currentTab = tabId;
   document.querySelectorAll(".tab-btn").forEach((b) => {
@@ -84,14 +96,16 @@ function renderM2cChain(isuList) {
       const items = (isuList || []).filter(st.filter);
       const sum = items.reduce((acc, x) => acc + Number(x.blockedAmount || 0), 0);
       const hasBlocked = items.some((x) => x.status === "BLOCKED");
-      const cls =
+      const hasCritical = hasBlocked && items.some((x) => Number(x.makoDeadlineHours) <= 24 || Number(x.deviationPct) > 35);
+      const cls = st.key === "BILLING" ? "stage-ok" : hasCritical ? "stage-crit" : hasBlocked ? "stage-warn" : "stage-ok";
+      const pill =
         st.key === "BILLING"
-          ? "stage-ok"
-          : hasBlocked && items.some((x) => Number(x.makoDeadlineHours) <= 24 || Number(x.deviationPct) > 35)
-            ? "stage-crit"
+          ? `<span class="m2c-status-pill st-ok">Bereit</span>`
+          : hasCritical
+            ? `<span class="m2c-status-pill st-crit">${st.key === "MAKO_CLARIFICATION" ? "Frist <24h" : "Stopp >35%"}</span>`
             : hasBlocked
-              ? "stage-warn"
-              : "stage-ok";
+              ? `<span class="m2c-status-pill st-warn">Prüfen</span>`
+              : `<span class="m2c-status-pill st-ok">OK</span>`;
       const chevron = idx < stages.length - 1 ? `<div class="m2c-arrow" aria-hidden="true">›</div>` : "";
       return `
         <div class="m2c-stage ${cls}" data-jump="processes" title="Zur BPEM-Liste wechseln">
@@ -99,6 +113,7 @@ function renderM2cChain(isuList) {
           <div class="m2c-step-name">${st.name}</div>
           <div class="m2c-step-count">${items.length} ${items.length === 1 ? "Fall" : "Fälle"}</div>
           <div class="m2c-step-eur">${eur(sum)}</div>
+          ${pill}
         </div>${chevron}`;
     })
     .join("");
@@ -257,12 +272,12 @@ async function loadAll() {
 
   // KPIs
   document.getElementById("kpiOrders").textContent = `${kpis.delayedOrdersCount} offen`;
-  document.getElementById("kpiOrdersSub").textContent = `${eur(kpis.delayedOrdersValueEur)} im Verzug`;
+  document.getElementById("kpiOrdersSub").textContent = `${eur(kpis.delayedOrdersValueEur)} Verzug`;
   document.getElementById("kpiStocks").textContent = `${kpis.criticalStocksCount} eng`;
   document.getElementById("kpiIsu").textContent = `${kpis.blockedIsuCount} gesperrt`;
   document.getElementById("kpiIsuSub").textContent = `${eur(kpis.blockedIsuValueEur)} blockiert`;
   document.getElementById("kpiProposals").textContent = `${kpis.pendingProposalsCount} offen`;
-  document.getElementById("kpiAuditsSub").textContent = `${kpis.totalAgentRuns} KI-Läufe protokolliert`;
+  document.getElementById("kpiAuditsSub").textContent = `${kpis.totalAgentRuns} KI-Läufe`;
 
   // Live Cockpit Charts
   renderM2cChain(lastIsuCases);
@@ -317,7 +332,7 @@ async function loadAll() {
           <th>MaKo-Frist</th>
           <th>Blockiert</th>
           <th>Status</th>
-          <th>Empfehlung (Clean Core)</th>
+          <th>Nächster Schritt</th>
         </tr>
       </thead>
       <tbody>
@@ -425,17 +440,19 @@ function renderProposals(list) {
       <div class="proposal-item">
         <div class="proposal-top">
           <div class="proposal-title">${escapeHtml(p.title)}</div>
-          ${statusBadge(p.status)}
+          <div class="proposal-badges">
+            <span class="tag">${escapeHtml(actionLabel(p.actionType))}</span>
+            ${statusBadge(p.status)}
+          </div>
         </div>
-        <div class="proposal-meta">
-          ${escapeHtml(p.rationale)} · <strong>Effekt:</strong> ${escapeHtml(p.estimatedImpact || "–")}
-        </div>
+        <div class="proposal-meta">${escapeHtml(p.rationale)}</div>
         <div class="proposal-actions">
           ${
             p.status === "PENDING_APPROVAL"
-              ? `<button class="btn-approve" data-approve="${escapeHtml(p.ID)}">Freigeben &amp; in SAP buchen</button>
-                 <button class="btn-reject" data-reject="${escapeHtml(p.ID)}">Ablehnen</button>`
-              : `<span class="muted">Geprüft von ${escapeHtml(p.reviewedBy || "Berater")}: ${escapeHtml(p.reviewNote || p.status)}</span>`
+              ? `<button class="btn-approve" data-approve="${escapeHtml(p.ID)}">Freigeben</button>
+                 <button class="btn-reject" data-reject="${escapeHtml(p.ID)}">Ablehnen</button>
+                 <span class="impact-chip">${escapeHtml(p.estimatedImpact || "–")}</span>`
+              : `<span class="muted">Geprüft: ${escapeHtml(p.reviewedBy || "Berater")} · ${escapeHtml(p.reviewNote || p.status)}</span>`
           }
         </div>
       </div>`
@@ -523,7 +540,7 @@ async function runCopilot(customQuestion) {
     showToast(`Copilot-Fehler: ${e.message}`, true);
   } finally {
     btn.disabled = false;
-    btn.textContent = "Copilot ausführen";
+    btn.textContent = "Prüfen";
   }
 }
 
@@ -549,7 +566,16 @@ document.getElementById("clientFilter").addEventListener("change", (e) => {
 });
 document.getElementById("btnQuickCopilot").addEventListener("click", () => {
   switchTab("copilot");
-  void runCopilot();
+  void runCopilot("Welche IS-U Meter-to-Cash BPEM-Fälle und MaKo-Fristen blockieren Cashflow?");
+});
+document.getElementById("btnQuickDocCase").addEventListener("click", () => {
+  switchTab("copilot");
+  void runCopilot("Warum ist ISU-2026-901 gesperrt und was soll ich tun?");
+});
+document.getElementById("btnToggleDraft").addEventListener("click", () => {
+  const pre = document.getElementById("copilotDraftPreview");
+  const isHidden = pre.classList.toggle("hidden");
+  document.getElementById("btnToggleDraft").textContent = isHidden ? "Vorschau" : "Ausblenden";
 });
 document.getElementById("btnRunCopilot").addEventListener("click", () => void runCopilot());
 document.querySelectorAll(".preset-chip").forEach((chip) => {
