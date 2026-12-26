@@ -14,6 +14,8 @@
   --sap-ok: #1d6434;
   --sap-ok-bg: #e7f6ec;
   --sap-info-bg: #ebf4ff;
+  --sap-purple: #5d36ff;
+  --sap-purple-bg: #f1ecff;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -28,11 +30,11 @@ body {
 /* Shell Bar */
 .shell-bar {
   position: sticky; top: 0; z-index: 30;
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
   background: var(--sap-shell); color: #fff;
-  padding: 10px 24px; border-bottom: 2px solid var(--sap-blue);
+  padding: 9px 18px; border-bottom: 2px solid var(--sap-blue);
 }
-.shell-left, .shell-right, .shell-tabs { display: flex; align-items: center; gap: 10px; }
+.shell-left, .shell-right, .shell-tabs { display: flex; align-items: center; gap: 7px; }
 .sap-badge {
   background: linear-gradient(135deg, #008fd3, #0057b8);
   color: #fff; font-weight: 800; font-size: 13px; letter-spacing: 0.04em;
@@ -50,7 +52,7 @@ body {
 
 .tab-btn {
   background: transparent; color: #b7c6d6; border: none; cursor: pointer;
-  padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; transition: 0.15s;
+  padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; transition: 0.15s; white-space: nowrap;
 }
 .tab-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
 .tab-btn.active { background: var(--sap-blue); color: #fff; }
@@ -71,14 +73,14 @@ body {
 .btn-ghost:hover { border-color: #fff; color: #fff; }
 
 /* Layout */
-.container { max-width: 1360px; margin: 0 auto; padding: 20px 24px 40px; }
+.container { max-width: 1380px; margin: 0 auto; padding: 20px 24px 40px; }
 .toast {
   margin-bottom: 14px; padding: 10px 14px; border-radius: 10px;
   background: var(--sap-ok-bg); color: var(--sap-ok); border: 1px solid #a7dfba;
   font-size: 13px; font-weight: 600;
 }
 .toast.error { background: var(--sap-crit-bg); color: var(--sap-crit); border-color: #f4b4b4; }
-.hidden { display: none; }
+.hidden { display: none !important; }
 
 /* KPI Launchpad */
 .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
@@ -91,7 +93,7 @@ body {
 .kpi-crit { border-top-color: var(--sap-crit); }
 .kpi-warn { border-top-color: var(--sap-warn); }
 .kpi-info { border-top-color: var(--sap-blue); }
-.kpi-accent { border-top-color: #5d36ff; }
+.kpi-accent { border-top-color: var(--sap-purple); }
 .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--sap-muted); }
 .kpi-value { font-size: 28px; font-weight: 800; margin-top: 6px; color: var(--sap-text); }
 .kpi-sub { font-size: 12px; color: var(--sap-muted); margin-top: 4px; }
@@ -108,14 +110,45 @@ body {
   padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(18, 23, 28, 0.04);
 }
 .grid-2 .card, .grid-copilot .card, .stack .card { margin-bottom: 0; }
-.card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
 .card-head h2 { font-size: 15px; font-weight: 700; }
+.head-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .tag {
   font-size: 11px; font-family: ui-monospace, Consolas, monospace; font-weight: 600;
   background: var(--sap-info-bg); color: var(--sap-blue); padding: 3px 8px; border-radius: 6px;
 }
 .tag-warn { background: var(--sap-warn-bg); color: var(--sap-warn); }
+.tag-intent { background: var(--sap-purple-bg); color: var(--sap-purple); }
 .muted { color: var(--sap-muted); font-size: 13px; }
+.small-note { font-size: 11.5px; margin-top: 8px; }
+
+/* Live M2C Process Chain */
+.m2c-chain-wrap {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-items: stretch;
+}
+.m2c-stage {
+  border: 1px solid var(--sap-border); border-radius: 10px; padding: 10px 10px;
+  background: #f9fbfd; cursor: pointer; transition: 0.15s; position: relative;
+}
+.m2c-stage:hover { border-color: var(--sap-blue); background: #f0f7ff; }
+.m2c-stage.stage-crit { border-left: 4px solid var(--sap-crit); background: #fff8f8; }
+.m2c-stage.stage-warn { border-left: 4px solid var(--sap-warn); background: #fffaf3; }
+.m2c-stage.stage-ok { border-left: 4px solid var(--sap-ok); background: #f4fbf6; }
+.m2c-step-code { font-size: 10px; font-family: ui-monospace, Consolas, monospace; font-weight: 700; color: var(--sap-muted); }
+.m2c-step-name { font-size: 12px; font-weight: 700; margin: 2px 0 6px; }
+.m2c-step-count { font-size: 18px; font-weight: 800; color: var(--sap-text); }
+.m2c-step-eur { font-size: 11px; font-family: ui-monospace, Consolas, monospace; color: var(--sap-muted); margin-top: 2px; }
+
+/* Live Risk Bar Chart */
+.risk-chart-wrap { display: flex; flex-direction: column; gap: 10px; }
+.bar-row { display: flex; flex-direction: column; gap: 4px; }
+.bar-meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; }
+.bar-track { width: 100%; height: 10px; background: #edf1f5; border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+.bar-crit { background: linear-gradient(90deg, #d93025, #aa0808); }
+.bar-blue { background: linear-gradient(90deg, #1b90ff, #0070f2); }
+.bar-warn { background: linear-gradient(90deg, #f59e0b, #b44d00); }
+.bar-purple { background: linear-gradient(90deg, #7c5cff, #5d36ff); }
 
 /* CTA Banner */
 .cta-banner {
@@ -133,6 +166,12 @@ body {
 .btn-primary:hover { background: var(--sap-blue-hover); }
 .btn-primary:disabled { opacity: 0.6; cursor: wait; }
 
+.btn-secondary {
+  background: #fff; color: var(--sap-blue); border: 1px solid #b7d7ff; border-radius: 7px;
+  padding: 5px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.btn-secondary:hover { background: var(--sap-info-bg); }
+
 .btn-approve {
   background: var(--sap-ok); color: #fff; border: none; border-radius: 7px;
   padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
@@ -144,12 +183,19 @@ body {
 }
 .btn-reject:hover { background: var(--sap-crit-bg); }
 
+.mini-tab {
+  background: #f0f4f8; color: var(--sap-muted); border: 1px solid var(--sap-border);
+  border-radius: 6px; padding: 4px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.mini-tab.active { background: var(--sap-blue); color: #fff; border-color: var(--sap-blue); }
+
 .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 .preset-chip {
   background: #f0f4f8; color: var(--sap-text); border: 1px solid var(--sap-border);
   border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
 }
 .preset-chip:hover { border-color: var(--sap-blue); color: var(--sap-blue); }
+.chip-focus { background: var(--sap-info-bg); border-color: #9ec5fe; color: #0057b8; }
 
 .prompt-bar { display: flex; gap: 10px; }
 .prompt-bar input {
@@ -164,6 +210,7 @@ table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 th {
   text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em;
   color: var(--sap-muted); padding: 8px 10px; border-bottom: 1px solid var(--sap-border);
+  white-space: nowrap;
 }
 td { padding: 9px 10px; border-bottom: 1px solid #eef1f4; vertical-align: middle; }
 tr:last-child td { border-bottom: none; }
@@ -171,19 +218,34 @@ tr:last-child td { border-bottom: none; }
 
 .badge {
   display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  white-space: nowrap;
 }
 .b-crit { background: var(--sap-crit-bg); color: var(--sap-crit); }
 .b-warn { background: var(--sap-warn-bg); color: var(--sap-warn); }
 .b-ok { background: var(--sap-ok-bg); color: var(--sap-ok); }
 .b-info { background: var(--sap-info-bg); color: var(--sap-blue); }
 
-/* Copilot Report & Proposals */
+/* Copilot Report, Draft & Proposals */
 .summary-text { font-size: 13.5px; color: var(--sap-text); margin-bottom: 10px; }
 .findings-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
 .findings-list li {
   background: #f8fafc; border-left: 3px solid var(--sap-blue);
   padding: 7px 10px; border-radius: 6px; font-size: 12.5px;
 }
+
+.draft-box {
+  margin-top: 12px; border: 1px solid #c9dff8; border-radius: 9px;
+  background: #f6faff; padding: 10px 12px;
+}
+.draft-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;
+}
+.draft-label { font-size: 11.5px; font-weight: 700; color: #0057b8; }
+.draft-pre {
+  font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; color: var(--sap-text);
+  white-space: pre-wrap; line-height: 1.45; max-height: 150px; overflow-y: auto;
+}
+
 .limitations-strip {
   margin-top: 12px; padding-top: 10px; border-top: 1px solid #eef1f4;
   font-size: 11.5px; color: var(--sap-muted);
@@ -205,7 +267,12 @@ tr:last-child td { border-bottom: none; }
 .trace-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; font-family: ui-monospace, Consolas, monospace; color: var(--sap-blue); }
 .trace-preview { font-size: 11px; font-family: ui-monospace, Consolas, monospace; color: var(--sap-muted); margin-top: 4px; word-break: break-word; }
 
-/* Architecture */
+/* Architecture & Diagrams */
+.diagram-figure {
+  margin-bottom: 12px; border: 1px solid var(--sap-border); border-radius: 10px;
+  overflow: hidden; background: #f8fafc;
+}
+.diagram-figure img { display: block; width: 100%; height: auto; }
 .arch-list { padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; margin-bottom: 14px; }
 .odata-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .odata-links a {
@@ -215,9 +282,9 @@ tr:last-child td { border-bottom: none; }
 .odata-links a:hover { background: #d6e8ff; }
 .code-box {
   background: #12171c; color: #dbeafe; padding: 14px; border-radius: 10px;
-  font-size: 12px; font-family: ui-monospace, Consolas, monospace; overflow-x: auto; line-height: 1.5;
+  font-size: 11.5px; font-family: ui-monospace, Consolas, monospace; overflow-x: auto; line-height: 1.5;
 }
 
 @media (max-width: 960px) {
-  .kpi-grid, .grid-2, .grid-copilot { grid-template-columns: 1fr; }
+  .kpi-grid, .grid-2, .grid-copilot, .m2c-chain-wrap { grid-template-columns: 1fr; }
 }

@@ -2,6 +2,8 @@ const API = "/odata/v4/consulting";
 
 let currentClient = "ALL";
 let currentTab = "cockpit";
+let lastIsuCases = [];
+let lastConsultantDraft = "";
 
 function showToast(msg, isError = false) {
   const el = document.getElementById("toast");
@@ -34,8 +36,10 @@ function eur(v) {
 function statusBadge(val) {
   const s = String(val || "");
   if (["CRITICAL", "BLOCKED", "P1", "REJECTED"].includes(s)) return `<span class="badge b-crit">${s}</span>`;
-  if (["PENDING", "PENDING_APPROVAL", "LOW", "OPEN", "ESCALATED", "P2"].includes(s)) return `<span class="badge b-warn">${s}</span>`;
+  if (["PENDING", "PENDING_APPROVAL", "LOW", "OPEN", "ESCALATED", "P2", "CHECK_READING"].includes(s))
+    return `<span class="badge b-warn">${s}</span>`;
   if (["APPROVED", "OK", "REORDERED", "RELEASED", "RESOLVED"].includes(s)) return `<span class="badge b-ok">${s}</span>`;
+  if (["MAKO_SENT"].includes(s)) return `<span class="badge b-info">${s}</span>`;
   return `<span class="badge b-info">${s}</span>`;
 }
 
@@ -51,6 +55,168 @@ function switchTab(tabId) {
   });
 }
 
+function renderM2cChain(isuList) {
+  const stages = [
+    { key: "PLAUSIBILITY", code: "EL28 · EABL", name: "Plausibilität", filter: (c) => c.processStep === "PLAUSIBILITY" },
+    { key: "MAKO_CLARIFICATION", code: "EMMA · UTILMD", name: "MaKo / BPEM", filter: (c) => c.processStep === "MAKO_CLARIFICATION" },
+    { key: "METER_SWAP", code: "EG31 · iMSys", name: "Gerätewechsel", filter: (c) => c.processStep === "METER_SWAP" },
+    {
+      key: "BILLING",
+      code: "ERCH · INVOIC",
+      name: "Abrechnungsbereit",
+      filter: (c) => ["BILLING_READY", "INVOICED"].includes(c.processStep) || c.status === "RELEASED",
+    },
+  ];
+
+  const wrap = document.getElementById("m2cChainWrap");
+  wrap.innerHTML = stages
+    .map((st) => {
+      const items = (isuList || []).filter(st.filter);
+      const sum = items.reduce((acc, x) => acc + Number(x.blockedAmount || 0), 0);
+      const hasBlocked = items.some((x) => x.status === "BLOCKED");
+      const cls =
+        st.key === "BILLING"
+          ? "stage-ok"
+          : hasBlocked && items.some((x) => Number(x.makoDeadlineHours) <= 24 || Number(x.deviationPct) > 35)
+            ? "stage-crit"
+            : hasBlocked
+              ? "stage-warn"
+              : "stage-ok";
+      return `
+        <div class="m2c-stage ${cls}" data-jump="processes" title="Zur BPEM-Liste wechseln">
+          <div class="m2c-step-code">${st.code}</div>
+          <div class="m2c-step-name">${st.name}</div>
+          <div class="m2c-step-count">${items.length} ${items.length === 1 ? "Fall" : "Fälle"}</div>
+          <div class="m2c-step-eur">${eur(sum)}</div>
+        </div>`;
+    })
+    .join("");
+
+  wrap.querySelectorAll("[data-jump]").forEach((el) => {
+    el.addEventListener("click", () => switchTab(el.dataset.jump));
+  });
+}
+
+function renderRiskChart(kpis) {
+  const mmVal = Number(kpis.delayedOrdersValueEur || 0);
+  const isuVal = Number(kpis.blockedIsuValueEur || 0);
+  const maxEur = Math.max(mmVal, isuVal, 1);
+  const rows = [
+    {
+      label: `SAP MM · Lieferverzug (${kpis.delayedOrdersCount} Bestellungen)`,
+      valueText: eur(mmVal),
+      pct: Math.max(8, Math.round((mmVal / maxEur) * 100)),
+      cls: "bar-crit",
+    },
+    {
+      label: `SAP IS-U · Blockierter Cashflow (${kpis.blockedIsuCount} BPEM-Fälle)`,
+      valueText: eur(isuVal),
+      pct: Math.max(8, Math.round((isuVal / maxEur) * 100)),
+      cls: "bar-blue",
+    },
+    {
+      label: `SAP EWM · Kritische Lagerbestände`,
+      valueText: `${kpis.criticalStocksCount} Materialien`,
+      pct: Math.min(100, Math.max(10, Number(kpis.criticalStocksCount || 0) * 22)),
+      cls: "bar-warn",
+    },
+    {
+      label: `Consulting Delivery · SLA-kritische Tickets`,
+      valueText: `${kpis.slaRiskTicketsCount} P1-Risiken`,
+      pct: Math.min(100, Math.max(10, Number(kpis.slaRiskTicketsCount || 0) * 35)),
+      cls: "bar-purple",
+    },
+  ];
+
+  document.getElementById("riskChartWrap").innerHTML = rows
+    .map(
+      (r) => `
+      <div class="bar-row">
+        <div class="bar-meta">
+          <span>${r.label}</span>
+          <span class="mono">${r.valueText}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill ${r.cls}" style="width:${r.pct}%"></div></div>
+      </div>`
+    )
+    .join("");
+}
+
+function exportBpemCsv() {
+  if (!lastIsuCases || lastIsuCases.length === 0) {
+    showToast("Keine IS-U BPEM-Fälle zum Exportieren vorhanden.", true);
+    return;
+  }
+  const headers = [
+    "Fall-ID",
+    "Mandant",
+    "MaLo",
+    "Segment",
+    "Prozessschritt",
+    "BPEM-Kategorie",
+    "Vorjahr_kWh",
+    "Aktuell_kWh",
+    "Abweichung_Pct",
+    "MaKo_Frist_h",
+    "Blockiert_EUR",
+    "Status",
+    "Empfehlung",
+  ];
+  const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const lines = [
+    headers.join(";"),
+    ...lastIsuCases.map((c) =>
+      [
+        c.caseId,
+        c.client_code,
+        c.meteringPoint,
+        c.customerSegment,
+        c.processStep,
+        c.bpemCategory,
+        c.prevYearKwh,
+        c.currentReadingKwh,
+        c.deviationPct,
+        c.makoDeadlineHours,
+        c.blockedAmount,
+        c.status,
+        c.recommendedAction,
+      ]
+        .map(esc)
+        .join(";")
+    ),
+  ];
+  const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const stamp = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `sap_isu_bpem_export_${stamp}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast(`BPEM-Liste (${lastIsuCases.length} Fälle) als Excel-CSV exportiert.`);
+}
+
+async function copyConsultantDraft() {
+  if (!lastConsultantDraft) return;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(lastConsultantDraft);
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = lastConsultantDraft;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    showToast("Berater-Entwurf in die Zwischenablage kopiert.");
+  } catch (e) {
+    showToast(`Kopieren fehlgeschlagen: ${e.message}`, true);
+  }
+}
+
 async function loadAll() {
   const filterQ = currentClient !== "ALL" ? `&$filter=client_code eq '${currentClient}'` : "";
   const [kpis, clients, orders, stocks, isu, tickets, proposals, audits] = await Promise.all([
@@ -58,11 +224,13 @@ async function loadAll() {
     odataGet(`/Clients?$orderby=code asc`),
     odataGet(`/PurchaseOrders?$orderby=delayDays desc${filterQ}`),
     odataGet(`/WarehouseStocks?$orderby=criticality asc,availableQty asc${filterQ}`),
-    odataGet(`/MeterToCashCases?$orderby=daysBlocked desc${filterQ}`),
+    odataGet(`/MeterToCashCases?$orderby=makoDeadlineHours asc,blockedAmount desc${filterQ}`),
     odataGet(`/ConsultingTickets?$orderby=priority asc,ageHours desc${filterQ}`),
     odataGet(`/AIProposals?$orderby=createdAt desc`),
     odataGet(`/AgentAuditLogs?$orderby=createdAt desc&$top=15`),
   ]);
+
+  lastIsuCases = isu.value || [];
 
   // Populate client dropdown once
   const sel = document.getElementById("clientFilter");
@@ -83,6 +251,10 @@ async function loadAll() {
   document.getElementById("kpiIsuSub").textContent = `${eur(kpis.blockedIsuValueEur)} blockiert`;
   document.getElementById("kpiProposals").textContent = `${kpis.pendingProposalsCount} offen`;
   document.getElementById("kpiAuditsSub").textContent = `${kpis.totalAgentRuns} KI-Läufe protokolliert`;
+
+  // Live Cockpit Charts
+  renderM2cChain(lastIsuCases);
+  renderRiskChart(kpis);
 
   // Cockpit Tables
   document.getElementById("clientsTableWrap").innerHTML = `
@@ -121,19 +293,62 @@ async function loadAll() {
       </tbody>
     </table>`;
 
-  // S/4HANA Process Tables
+  // SAP IS-U Meter-to-Cash BPEM Table
+  document.getElementById("isuTableWrap").innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Fall-ID</th>
+          <th>MaLo</th>
+          <th>BPEM-Typ</th>
+          <th>Abw. Vorjahr</th>
+          <th>MaKo-Frist</th>
+          <th>Blockiert</th>
+          <th>Status</th>
+          <th>Empfehlung (Clean Core)</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${lastIsuCases
+          .map((m) => {
+            const dev = Number(m.deviationPct || 0);
+            const devBadge =
+              dev > 35
+                ? `<span class="badge b-crit">+${dev.toFixed(1)} %</span>`
+                : `<span class="mono">+${dev.toFixed(1)} %</span>`;
+            const deadline = Number(m.makoDeadlineHours || 0);
+            const makoCell =
+              m.status === "BLOCKED" && deadline > 0 && deadline <= 24
+                ? `<span class="badge b-crit">${deadline}h !</span>`
+                : deadline > 0
+                  ? `<span class="mono">${deadline}h</span>`
+                  : `<span class="muted">–</span>`;
+            return `<tr>
+              <td class="mono"><strong>${m.caseId}</strong></td>
+              <td class="mono">${m.meteringPoint}</td>
+              <td><span class="tag">${m.bpemCategory}</span></td>
+              <td>${devBadge}</td>
+              <td>${makoCell}</td>
+              <td class="mono">${eur(m.blockedAmount)}</td>
+              <td>${statusBadge(m.status)}</td>
+              <td>${m.recommendedAction}</td>
+            </tr>`;
+          })
+          .join("")}
+      </tbody>
+    </table>`;
+
+  // SAP MM & EWM Tables
   document.getElementById("mmTableWrap").innerHTML = `
     <table>
-      <thead><tr><th>Bestellnr.</th><th>Kunde</th><th>Lieferant</th><th>Werk</th><th>Materialgruppe</th><th>Nettowert</th><th>Verzug</th><th>Status</th></tr></thead>
+      <thead><tr><th>Bestellnr.</th><th>Lieferant</th><th>Werk</th><th>Wert</th><th>Verzug</th><th>Status</th></tr></thead>
       <tbody>
         ${orders.value
           .map(
             (o) => `<tr>
               <td class="mono"><strong>${o.poNumber}</strong></td>
-              <td class="mono">${o.client_code}</td>
               <td>${o.vendorName}</td>
               <td class="mono">${o.plant}</td>
-              <td>${o.materialGroup}</td>
               <td class="mono">${eur(o.netValueEur)}</td>
               <td class="mono">${o.delayDays > 0 ? `${o.delayDays} T` : "0 T"}</td>
               <td>${statusBadge(o.approvalStatus)}</td>
@@ -160,24 +375,6 @@ async function loadAll() {
       </tbody>
     </table>`;
 
-  document.getElementById("isuTableWrap").innerHTML = `
-    <table>
-      <thead><tr><th>Fall-ID</th><th>Segment</th><th>Problem</th><th>Blockiert</th><th>Status</th></tr></thead>
-      <tbody>
-        ${isu.value
-          .map(
-            (m) => `<tr>
-              <td class="mono"><strong>${m.caseId}</strong></td>
-              <td>${m.customerSegment}</td>
-              <td>${m.issueType}</td>
-              <td class="mono">${eur(m.blockedAmount)} (${m.daysBlocked}T)</td>
-              <td>${statusBadge(m.status)}</td>
-            </tr>`
-          )
-          .join("")}
-      </tbody>
-    </table>`;
-
   // Human-in-the-Loop Proposals
   renderProposals(proposals.value);
 
@@ -186,7 +383,7 @@ async function loadAll() {
     audits.value.length === 0
       ? `<p class="muted">Noch keine KI-Copilot-Läufe aufgezeichnet. Starte eine Analyse im Tab „KI-Copilot“.</p>`
       : `<table>
-          <thead><tr><th>Modus</th><th>Mandant</th><th>Tools</th><th>Vorschläge</th><th>Latenz</th><th>Frage</th></tr></thead>
+          <thead><tr><th>Modus</th><th>Mandant / Intent</th><th>Tools</th><th>Vorschläge</th><th>Latenz</th><th>Frage</th></tr></thead>
           <tbody>
             ${audits.value
               .map(
@@ -279,12 +476,24 @@ async function runCopilot(customQuestion) {
       clientCode: currentClient,
     });
     document.getElementById("copilotModeBadge").textContent = res.mode;
+    const intentBadge = document.getElementById("copilotIntentBadge");
+    if (res.detectedIntent) {
+      intentBadge.textContent = `Intent: ${res.detectedIntent}`;
+      intentBadge.classList.remove("hidden");
+    }
     document.getElementById("copilotLatency").textContent = `${res.latencyMs} ms`;
     document.getElementById("copilotSummary").textContent = res.summary;
     document.getElementById("copilotSummary").classList.remove("muted");
     document.getElementById("copilotFindings").innerHTML = (res.findings || [])
       .map((f) => `<li>${f}</li>`)
       .join("");
+
+    if (res.consultantDraft) {
+      lastConsultantDraft = res.consultantDraft;
+      document.getElementById("copilotDraftPreview").textContent = res.consultantDraft;
+      document.getElementById("draftWrap").classList.remove("hidden");
+    }
+
     document.getElementById("toolTraceList").innerHTML = (res.toolTrace || [])
       .map(
         (t) => `
@@ -313,6 +522,15 @@ document.querySelectorAll(".tab-btn").forEach((b) => {
 document.querySelectorAll(".kpi-card[data-jump]").forEach((c) => {
   c.addEventListener("click", () => switchTab(c.dataset.jump));
 });
+document.querySelectorAll(".mini-tab").forEach((b) => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll(".mini-tab").forEach((x) => x.classList.remove("active"));
+    b.classList.add("active");
+    const isIsu = b.dataset.abap === "isu";
+    document.getElementById("abapCodeIsu").classList.toggle("hidden", !isIsu);
+    document.getElementById("abapCodeMm").classList.toggle("hidden", isIsu);
+  });
+});
 document.getElementById("clientFilter").addEventListener("change", (e) => {
   currentClient = e.target.value;
   void loadAll();
@@ -325,6 +543,8 @@ document.getElementById("btnRunCopilot").addEventListener("click", () => void ru
 document.querySelectorAll(".preset-chip").forEach((chip) => {
   chip.addEventListener("click", () => void runCopilot(chip.dataset.q));
 });
+document.getElementById("btnExportBpemCsv").addEventListener("click", exportBpemCsv);
+document.getElementById("btnCopyDraft").addEventListener("click", () => void copyConsultantDraft());
 document.getElementById("btnReset").addEventListener("click", async () => {
   const res = await odataPost("/resetDemoData");
   showToast(res.message);

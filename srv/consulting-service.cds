@@ -31,16 +31,18 @@ service ConsultingService {
   }
 
   type CopilotResponse {
-    auditId     : UUID;
-    mode        : String;
-    question    : String;
-    clientScope : String;
-    summary     : String;
-    findings    : array of String;
-    proposals   : array of ProposalSummary;
-    toolTrace   : array of ToolTraceItem;
-    latencyMs   : Integer;
-    governance  : String;
+    auditId          : UUID;
+    mode             : String;
+    detectedIntent   : String;
+    question         : String;
+    clientScope      : String;
+    summary          : String;
+    findings         : array of String;
+    consultantDraft  : String;
+    proposals        : array of ProposalSummary;
+    toolTrace        : array of ToolTraceItem;
+    latencyMs        : Integer;
+    governance       : String;
   }
 
   type DashboardKpis {

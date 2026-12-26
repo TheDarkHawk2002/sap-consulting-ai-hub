@@ -40,18 +40,20 @@ annotate service.WarehouseStocks with @(
 
 annotate service.MeterToCashCases with @(
   UI.HeaderInfo: {
-    TypeName      : 'IS-U Fall',
-    TypeNamePlural: 'SAP IS-U Meter-to-Cash',
+    TypeName      : 'IS-U BPEM-Fall',
+    TypeNamePlural: 'SAP IS-U Meter-to-Cash & BPEM',
     Title         : { Value: caseId },
     Description   : { Value: issueType }
   },
+  UI.SelectionFields: [ bpemCategory, status, processStep ],
   UI.LineItem: [
-    { Value: caseId,        Label: 'Fall-ID' },
-    { Value: meteringPoint, Label: 'Zählpunkt (MaLo)' },
-    { Value: issueType,     Label: 'Fehlerart' },
-    { Value: blockedAmount, Label: 'Blockiert (EUR)' },
-    { Value: daysBlocked,   Label: 'Tage blockiert', Criticality: criticality },
-    { Value: status,        Label: 'Status', Criticality: criticality }
+    { Value: caseId,            Label: 'Fall-ID' },
+    { Value: meteringPoint,     Label: 'MaLo' },
+    { Value: bpemCategory,      Label: 'BPEM-Typ' },
+    { Value: deviationPct,      Label: 'Abw. Vorjahr (%)' },
+    { Value: makoDeadlineHours, Label: 'MaKo-Frist (h)', Criticality: criticality },
+    { Value: blockedAmount,     Label: 'Blockiert (EUR)' },
+    { Value: status,            Label: 'Status', Criticality: criticality }
   ]
 );
 

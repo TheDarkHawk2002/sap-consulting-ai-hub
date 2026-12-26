@@ -16,9 +16,11 @@ cds.on("bootstrap", (app) => {
     res.json({ status: "ok", service: "sap-consulting-ai-hub", runtime: "SAP CAP Node.js" });
   });
 
-  // Serve SAP Fiori Horizon UI
+  // Serve SAP Fiori Horizon UI & verified architecture/process diagrams
   const uiDir = path.join(__dirname, "..", "app", "fiori-copilot");
+  const diagramsDir = path.join(__dirname, "..", "docs", "diagrams");
   app.use("/fiori-copilot", express.static(uiDir));
+  app.use("/docs/diagrams", express.static(diagramsDir));
   app.get("/", (_req, res) => res.redirect("/fiori-copilot/"));
 });
 

@@ -67,6 +67,25 @@
       <div class="grid-2">
         <div class="card">
           <div class="card-head">
+            <h2>SAP IS-U Meter-to-Cash · Live-Prozesskette (BPEM)</h2>
+            <span class="tag">E2E Status · OData V4</span>
+          </div>
+          <div id="m2cChainWrap" class="m2c-chain-wrap"></div>
+          <p class="muted small-note">Live-Fälle je Prozessschritt – Klick öffnet die BPEM-Klärungsliste mit MaKo-Fristen.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Risiko- &amp; Wertverteilung nach SAP-Modul</h2>
+            <span class="tag">Live-KPIs</span>
+          </div>
+          <div id="riskChartWrap" class="risk-chart-wrap"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
             <h2>Mandanten-Landschaft (S/4HANA Kunden)</h2>
             <span class="tag">OData V4 · /Clients</span>
           </div>
@@ -86,7 +105,7 @@
         <div>
           <h3>KI-Copilot starten &amp; SAP-Engpässe in 1 Klick prüfen</h3>
           <p class="muted">
-            Der Agent nutzt 5 geprüfte Read-Only CDS-Tools, erstellt transparente Handlungsvorschläge und bucht erst nach deiner Berater-Freigabe.
+            Der Agent erkennt Belegnummern (z. B. <code>ISU-2026-901</code>) &amp; Modul-Intents, ruft gezielt Read-Only CDS-Tools auf und erstellt prüfbare Vorschläge plus fertige Berater-Mail.
           </p>
         </div>
         <button id="btnQuickCopilot" class="btn-primary">KI-Analyse jetzt ausführen</button>
@@ -97,13 +116,14 @@
     <section class="tab-panel" id="tab-copilot">
       <div class="card">
         <div class="preset-row">
+          <button class="preset-chip chip-focus" data-q="Warum ist ISU-2026-901 gesperrt und was soll ich tun?">Beleg ISU-2026-901 (+218 %)</button>
+          <button class="preset-chip" data-q="Welche IS-U Meter-to-Cash BPEM-Fälle und MaKo-Fristen blockieren Cashflow?">IS-U Meter-to-Cash</button>
           <button class="preset-chip" data-q="Welche kritischen SAP-Engpässe (MM, EWM, IS-U) erfordern heute Berater-Freigabe?">Gesamt-Check (MM/EWM/IS-U)</button>
           <button class="preset-chip" data-q="Analysiere Lieferverzug in SAP MM und kritische EWM-Lagerbestände bei RuhrLogistik.">Logistik &amp; EWM Fokus</button>
-          <button class="preset-chip" data-q="Welche IS-U Meter-to-Cash Abrechnungssperren blockieren Cashflow bei RheinEnergie?">IS-U Meter-to-Cash</button>
           <button class="preset-chip" data-q="Welche P1-Consulting-Tickets haben heute akutes SLA-Verletzungsrisiko?">SLA-Risiken</button>
         </div>
         <div class="prompt-bar">
-          <input id="copilotInput" type="text" value="Welche kritischen SAP-Engpässe (MM, EWM, IS-U) erfordern heute Berater-Freigabe?" />
+          <input id="copilotInput" type="text" value="Welche IS-U Meter-to-Cash BPEM-Fälle und MaKo-Fristen blockieren Cashflow?" />
           <button id="btnRunCopilot" class="btn-primary">Copilot ausführen</button>
         </div>
       </div>
@@ -113,14 +133,26 @@
           <div class="card" id="copilotReportCard">
             <div class="card-head">
               <h2>KI-Beraterbericht</h2>
-              <span class="tag" id="copilotModeBadge">Bereit</span>
+              <div class="head-badges">
+                <span class="tag tag-intent hidden" id="copilotIntentBadge">–</span>
+                <span class="tag" id="copilotModeBadge">Bereit</span>
+              </div>
             </div>
             <p id="copilotSummary" class="summary-text muted">
-              Klicke auf „Copilot ausführen“, um die 5 Read-Only SAP CAP Tools live gegen die Datenbank laufen zu lassen.
+              Klicke auf „Copilot ausführen“ oder einen Preset-Chip (z. B. Einzelbeleg <code>ISU-2026-901</code>), um die Read-Only SAP CAP Tools live auszuführen.
             </p>
             <ul id="copilotFindings" class="findings-list"></ul>
+
+            <div id="draftWrap" class="draft-box hidden">
+              <div class="draft-head">
+                <span class="draft-label">Fertiger Berater-Entwurf (Jour-Fixe / Kunden-Mail / Ticket)</span>
+                <button id="btnCopyDraft" class="btn-secondary">Text kopieren</button>
+              </div>
+              <pre id="copilotDraftPreview" class="draft-pre"></pre>
+            </div>
+
             <p class="limitations-strip">
-              <strong>Limitationen:</strong> Simuliertes S/4HANA-Datenmodell (SQLite/CAP) · kein produktives ERP-System · Schreibaktionen nur nach Berater-Freigabe.
+              <strong>Limitationen:</strong> Simuliertes S/4HANA-/IS-U-Datenmodell (SQLite/CAP) · kein produktives ERP-System · Zählerstandssprünge &gt;35 % werden nie blind freigegeben (Kontrollablesung EL28).
             </p>
           </div>
 
@@ -141,7 +173,7 @@
             <span class="tag" id="copilotLatency">0 ms</span>
           </div>
           <div id="toolTraceList" class="trace-list">
-            <p class="muted">Jeder CDS/OData-Tool-Aufruf erscheint hier mit Latenz und Ergebnis-Vorschau.</p>
+            <p class="muted">Jeder CDS/OData-Tool-Aufruf erscheint hier mit Intent-Routing, Latenz und Ergebnis-Vorschau.</p>
           </div>
         </div>
       </div>
@@ -151,27 +183,30 @@
     <section class="tab-panel" id="tab-processes">
       <div class="card">
         <div class="card-head">
-          <h2>SAP MM · Bestellungen (EKKO/EKPO)</h2>
-          <span class="tag">/odata/v4/consulting/PurchaseOrders</span>
+          <h2>SAP IS-U · Meter-to-Cash BPEM-Klärungsliste (EMMA / EL28 / ERCH)</h2>
+          <div class="head-badges">
+            <span class="tag">/MeterToCashCases</span>
+            <button id="btnExportBpemCsv" class="btn-secondary">BPEM als CSV exportieren</button>
+          </div>
         </div>
-        <div id="mmTableWrap" class="table-wrap"></div>
+        <div id="isuTableWrap" class="table-wrap"></div>
       </div>
 
       <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>SAP MM · Bestellungen (EKKO/EKPO)</h2>
+            <span class="tag">/PurchaseOrders</span>
+          </div>
+          <div id="mmTableWrap" class="table-wrap"></div>
+        </div>
+
         <div class="card">
           <div class="card-head">
             <h2>SAP EWM · Lagerbestände (MARD)</h2>
             <span class="tag">/WarehouseStocks</span>
           </div>
           <div id="ewmTableWrap" class="table-wrap"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <h2>SAP IS-U · Meter-to-Cash Fälle</h2>
-            <span class="tag">/MeterToCashCases</span>
-          </div>
-          <div id="isuTableWrap" class="table-wrap"></div>
         </div>
       </div>
     </section>
@@ -185,7 +220,7 @@
         </div>
         <div id="auditTableWrap" class="table-wrap"></div>
         <p class="limitations-strip">
-          <strong>Governance-Regel:</strong> Der KI-Agent besitzt ausschließlich Leserechte auf Geschäftsdaten. Jede Statusänderung erfordert eine protokollierte Freigabe (`approveProposal` / `rejectProposal`).
+          <strong>Governance-Regel:</strong> Der KI-Agent besitzt ausschließlich Leserechte auf Geschäftsdaten. Jede Statusänderung erfordert eine protokollierte Freigabe (<code>approveProposal</code> / <code>rejectProposal</code>).
         </p>
       </div>
     </section>
@@ -198,35 +233,67 @@
             <h2>SAP BTP Clean-Core Side-by-Side Architektur</h2>
             <span class="tag">CAP + OData V4 + Fiori</span>
           </div>
+          <figure class="diagram-figure">
+            <img src="/docs/diagrams/clean_core_btp_architecture.png" alt="SAP BTP Clean-Core Architekturdiagramm" />
+          </figure>
           <ul class="arch-list">
-            <li><strong>Zero Core Modification:</strong> Keine Eingriffe in den S/4HANA-Standard – gesamte KI- &amp; Workflow-Logik läuft entkoppelt auf SAP BTP (CAP Node.js).</li>
-            <li><strong>Echtes OData V4 &amp; Fiori Annotations:</strong> Vollständige <code>@UI.LineItem</code> / <code>@UI.SelectionFields</code>-Metadaten in <code>srv/annotations.cds</code>.</li>
-            <li><strong>Human-in-the-Loop Governance:</strong> Trennung von KI-Analyse (Read-Only) und transaktionaler Buchung (<code>approveProposal</code>).</li>
-            <li><strong>BTP Deployment-Ready:</strong> Enthält <code>mta.yaml</code>, <code>Dockerfile</code>, <code>docker-compose.yml</code> und automatisierte CAP-Tests.</li>
+            <li><strong>Zero Core Modification:</strong> Keine Eingriffe in den S/4HANA-Standard – KI- &amp; BPEM-Workflow-Logik läuft entkoppelt auf SAP BTP (CAP Node.js).</li>
+            <li><strong>Fachkonzept &amp; Testmatrix:</strong> Vollständige 1-Seiter-Spezifikation (<code>docs/Loesungskonzept_KI_Meter_to_Cash.md</code>) inkl. Abnahmetests <code>TC-01</code>–<code>TC-06</code>.</li>
+            <li><strong>Deployment-Ready:</strong> Enthält <code>mta.yaml</code>, Non-Root <code>Dockerfile</code>, <code>docker-compose.yml</code> und 9 automatisierte CAP-Tests.</li>
           </ul>
           <div class="odata-links">
             <a href="/odata/v4/consulting/$metadata" target="_blank" rel="noreferrer">OData V4 $metadata</a>
+            <a href="/odata/v4/consulting/MeterToCashCases" target="_blank" rel="noreferrer">MeterToCashCases JSON</a>
             <a href="/odata/v4/consulting/PurchaseOrders" target="_blank" rel="noreferrer">PurchaseOrders JSON</a>
             <a href="/odata/v4/consulting/WarehouseStocks" target="_blank" rel="noreferrer">WarehouseStocks JSON</a>
-            <a href="/odata/v4/consulting/MeterToCashCases" target="_blank" rel="noreferrer">MeterToCashCases JSON</a>
             <a href="/health" target="_blank" rel="noreferrer">/health</a>
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-head">
-            <h2>ABAP Cloud / RAP Äquivalent (S/4HANA On-Stack)</h2>
-            <span class="tag">abap-reference/</span>
+        <div class="stack">
+          <div class="card">
+            <div class="card-head">
+              <h2>SAP IS-U BPEM Entscheidungslogik (Meter-to-Cash)</h2>
+              <span class="tag">EL28 · EMMA · ERCH</span>
+            </div>
+            <figure class="diagram-figure">
+              <img src="/docs/diagrams/meter_to_cash_bpem_flow.png" alt="SAP IS-U Meter-to-Cash BPEM Entscheidungsfluss" />
+            </figure>
           </div>
-          <pre class="code-box"><code>@AccessControl.authorizationCheck: #CHECK
+
+          <div class="card">
+            <div class="card-head">
+              <h2>ABAP Cloud / RAP Äquivalente (On-Stack)</h2>
+              <div class="head-badges">
+                <button class="mini-tab active" data-abap="isu">IS-U BPEM CDS</button>
+                <button class="mini-tab" data-abap="mm">MM PO RAP</button>
+              </div>
+            </div>
+            <pre id="abapCodeIsu" class="code-box"><code>@AccessControl.authorizationCheck: #CHECK
+@EndUserText.label: 'SAP IS-U Meter-to-Cash BPEM View'
+define root view entity ZI_ISU_MeterToCash_BPEM
+  as select from emma_case as _Bpem
+  association [0..1] to ever as _Contract on $projection.ContractId = _Contract.vertrag
+  association [0..1] to eabl as _Reading  on $projection.ReadingDoc = _Reading.ablbelnr
+  association [0..1] to erch as _Billing  on $projection.ContractId = _Billing.vertrag
+{
+  key _Bpem.casenr      as CaseId,
+      _Bpem.ccat        as BpemCategory,
+      _Bpem.status      as CaseStatus,
+      _Bpem.due_date    as MakoDueDate,
+      _Contract.vertrag as ContractId,
+      _Reading.v_zwstand as CurrentReading,
+      _Billing.belnr    as BillingDoc
+}</code></pre>
+            <pre id="abapCodeMm" class="code-box hidden"><code>@AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'MM Purchase Order AI Projection'
 define root view entity ZI_PurchaseOrder_AI
   as select from ekko
 {
-  key ebeln      as PoNumber,
-      lifnr      as VendorId,
-      ekorg      as PurchasingOrg,
-      aedat      as CreatedOn,
+  key ebeln as PoNumber,
+      lifnr as VendorId,
+      ekorg as PurchasingOrg,
+      aedat as CreatedOn,
       case when procstat = '02' then 'PENDING'
            else 'APPROVED' end as ApprovalStatus
 }
@@ -236,6 +303,7 @@ managed implementation in class zbp_i_po_ai unique;
 define behavior for ZI_PurchaseOrder_AI {
   action approvePurchaseOrder result [1] $self;
 }</code></pre>
+          </div>
         </div>
       </div>
     </section>

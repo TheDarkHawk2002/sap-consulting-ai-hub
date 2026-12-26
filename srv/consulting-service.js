@@ -50,9 +50,32 @@ module.exports = cds.service.impl(async function () {
           })
           .where({ materialId: proposal.targetKey });
       }
-    } else if (proposal.actionType === "RELEASE_ISU_BLOCK") {
+    } else if (proposal.actionType === "REQUEST_CHECK_READING") {
       await UPDATE(MeterToCashCases)
-        .set({ status: "RELEASED", criticality: 3 })
+        .set({
+          status: "CHECK_READING",
+          processStep: "PLAUSIBILITY",
+          recommendedAction: `Kontrollablesung / Schätzung (EL28) beauftragt durch ${actor}`,
+          criticality: 2,
+        })
+        .where({ caseId: proposal.targetKey });
+    } else if (proposal.actionType === "OPEN_MAKO_CLARIFICATION") {
+      await UPDATE(MeterToCashCases)
+        .set({
+          status: "MAKO_SENT",
+          processStep: "MAKO_CLARIFICATION",
+          recommendedAction: `UTILMD-Klärfall (BPEM/EMMA) an Netzbetreiber gesendet durch ${actor}`,
+          criticality: 2,
+        })
+        .where({ caseId: proposal.targetKey });
+    } else if (proposal.actionType === "VERIFY_METER_SWAP" || proposal.actionType === "RELEASE_ISU_BLOCK") {
+      await UPDATE(MeterToCashCases)
+        .set({
+          status: "RELEASED",
+          processStep: "BILLING_READY",
+          recommendedAction: `Freigegeben zur Abrechnung (ERCH/INVOIC) durch ${actor}`,
+          criticality: 3,
+        })
         .where({ caseId: proposal.targetKey });
     } else if (proposal.actionType === "ESCALATE_TICKET") {
       await UPDATE(ConsultingTickets)
@@ -106,9 +129,17 @@ module.exports = cds.service.impl(async function () {
     await UPDATE(WarehouseStocks).set({ availableQty: 9, stockStatus: "CRITICAL", criticality: 1 }).where({ materialId: "MAT-10088" });
     await UPDATE(WarehouseStocks).set({ availableQty: 18, stockStatus: "CRITICAL", criticality: 1 }).where({ materialId: "MAT-20310" });
     await UPDATE(MeterToCashCases)
-      .set({ status: "BLOCKED", criticality: 1 })
-      .where({ caseId: { in: ["ISU-2026-901", "ISU-2026-909"] } });
-    await UPDATE(MeterToCashCases).set({ status: "BLOCKED", criticality: 2 }).where({ caseId: "ISU-2026-904" });
+      .set({ status: "BLOCKED", processStep: "PLAUSIBILITY", criticality: 1 })
+      .where({ caseId: "ISU-2026-901" });
+    await UPDATE(MeterToCashCases)
+      .set({ status: "BLOCKED", processStep: "MAKO_CLARIFICATION", criticality: 1 })
+      .where({ caseId: "ISU-2026-909" });
+    await UPDATE(MeterToCashCases)
+      .set({ status: "BLOCKED", processStep: "METER_SWAP", criticality: 2 })
+      .where({ caseId: "ISU-2026-904" });
+    await UPDATE(MeterToCashCases)
+      .set({ status: "BLOCKED", processStep: "PLAUSIBILITY", criticality: 2 })
+      .where({ caseId: "ISU-2026-915" });
     await UPDATE(ConsultingTickets)
       .set({ status: "OPEN", slaBreachRisk: true, criticality: 1 })
       .where({ ticketId: { in: ["INC-8841", "INC-8844"] } });

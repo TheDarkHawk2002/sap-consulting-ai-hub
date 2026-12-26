@@ -54,18 +54,27 @@ entity WarehouseStocks : managed {
 }
 
 /**
- * SAP S/4HANA Utilities / IS-U Meter-to-Cash Fälle (Energiewirtschaft)
+ * SAP S/4HANA Utilities / IS-U Meter-to-Cash & BPEM Fälle (Energiewirtschaft)
+ * Abbildet die reale Kette: MeLo/MaLo -> MSCONS Ablesung -> Plausibilisierung (EL28) -> BPEM (EMMA) -> ERCH -> INVOIC -> FI-CA
  */
 entity MeterToCashCases : managed {
-  key caseId          : String(20);
-      client          : Association to Clients not null;
-      meteringPoint   : String(36)  not null; // MaLo / Zählpunkt
-      customerSegment : String(40)  not null; // Gewerbe / Industrie / Haushalt
-      issueType       : String(80)  not null; // Plausibilitätsfehler / Abrechnungssperre / Zählerwechsel
-      blockedAmount   : Decimal(12, 2) not null;
-      daysBlocked     : Integer default 0;
-      status          : String(20) default 'BLOCKED'; // BLOCKED | RELEASED | IN_REVIEW
-      criticality     : Integer default 1;
+  key caseId            : String(20);
+      client            : Association to Clients not null;
+      meteringPoint     : String(36)  not null; // MaLo (Marktlokation)
+      meloId            : String(36)  not null; // MeLo (Messlokation)
+      customerSegment   : String(40)  not null; // Gewerbe / Industrie / Haushalt
+      processStep       : String(30)  not null; // PLAUSIBILITY | MAKO_CLARIFICATION | METER_SWAP | BILLING_READY | INVOICED
+      bpemCategory      : String(40)  not null; // PLAUSIBILITY_JUMP | UTILMD_CONFLICT | METER_SWAP_PENDING | NONE
+      issueType         : String(90)  not null;
+      prevYearKwh       : Integer     default 0;
+      currentReadingKwh : Integer     default 0;
+      deviationPct      : Decimal(6, 1) default 0;
+      makoDeadlineHours : Integer     default 72; // Verbleibende BNetzA/MaKo-Frist in Stunden
+      blockedAmount     : Decimal(12, 2) not null;
+      daysBlocked       : Integer default 0;
+      status            : String(24) default 'BLOCKED'; // BLOCKED | CHECK_READING | MAKO_SENT | RELEASED
+      recommendedAction : String(120);
+      criticality       : Integer default 1;
 }
 
 /**
