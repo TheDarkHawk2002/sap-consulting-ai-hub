@@ -139,7 +139,7 @@ module.exports = cds.service.impl(async function () {
       .set({
         status: "BLOCKED",
         processStep: "PLAUSIBILITY",
-        recommendedAction: "Kontrollablesung / Schätzung (EL28) – NICHT blind freigeben",
+        recommendedAction: "Kontrollablesung / Schätzung (EL28), NICHT blind freigeben",
         criticality: 1,
       })
       .where({ caseId: "ISU-2026-901" });
@@ -163,7 +163,7 @@ module.exports = cds.service.impl(async function () {
       .set({
         status: "BLOCKED",
         processStep: "PLAUSIBILITY",
-        recommendedAction: "Verbrauch plausibel – Freigabe zur Abrechnung (ERCH) empfohlen",
+        recommendedAction: "Verbrauch plausibel, Freigabe zur Abrechnung (ERCH) empfohlen",
         criticality: 2,
       })
       .where({ caseId: "ISU-2026-915" });

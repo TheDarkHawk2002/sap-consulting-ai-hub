@@ -351,7 +351,7 @@ async function loadAll() {
                 ? `<span class="badge b-crit">${deadline}h !</span>`
                 : deadline > 0
                   ? `<span class="mono">${deadline}h</span>`
-                  : `<span class="muted">–</span>`;
+                  : `<span class="muted">keine</span>`;
             return `<tr>
               <td class="mono"><strong>${escapeHtml(m.caseId)}</strong></td>
               <td class="mono">${escapeHtml(m.meteringPoint)}</td>
@@ -453,7 +453,7 @@ function renderProposals(list) {
             p.status === "PENDING_APPROVAL"
               ? `<button class="btn-approve" data-approve="${escapeHtml(p.ID)}">Freigeben</button>
                  <button class="btn-reject" data-reject="${escapeHtml(p.ID)}">Ablehnen</button>
-                 <span class="impact-chip">${escapeHtml(p.estimatedImpact || "–")}</span>`
+                 <span class="impact-chip">${escapeHtml(p.estimatedImpact || "Geprüft")}</span>`
               : `<span class="muted">Geprüft: ${escapeHtml(p.reviewedBy || "Berater")} · ${escapeHtml(p.reviewNote || p.status)}</span>`
           }
         </div>

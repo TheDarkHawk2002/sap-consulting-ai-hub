@@ -60,7 +60,7 @@ function buildIsuProposal(c) {
       targetKey: c.caseId,
       actionType: "REQUEST_CHECK_READING",
       title: `BPEM ${c.caseId}: Kontrollablesung / Schätzung (EL28) anfordern`,
-      rationale: `Abweichung +${c.deviationPct} % (${Number(c.currentReadingKwh).toLocaleString("de-DE")} vs. ${Number(c.prevYearKwh).toLocaleString("de-DE")} kWh Vorjahr). NICHT blind freigeben – akutes Risiko einer ${amt} € Falschrechnung!`,
+      rationale: `Abweichung +${c.deviationPct} % (${Number(c.currentReadingKwh).toLocaleString("de-DE")} vs. ${Number(c.prevYearKwh).toLocaleString("de-DE")} kWh Vorjahr). Nicht blind freigeben, sonst droht eine ${amt} € Falschrechnung.`,
       estimatedImpact: `Verhindert ${amt} € Falschabrechnung & Storno`,
       status: "PENDING_APPROVAL",
       criticality: 1,
@@ -402,7 +402,7 @@ async function executeSapCopilot(dbEntities, question, clientCode) {
       defaultFindings = [`Empfohlene Nachbestellmenge: +${s.reorderQty} ${s.unit}.`];
     } else if (slaTickets[0]) {
       const t = slaTickets[0];
-      defaultSummary = `Einzelprüfung für Ticket ${t.ticketId} (${t.sapModule}, ${t.priority}): „${t.title}“ — Alter ${t.ageHours}h, Status ${t.status}, SLA-Risiko: ${t.slaBreachRisk ? "JA" : "Nein"}.`;
+      defaultSummary = `Einzelprüfung für Ticket ${t.ticketId} (${t.sapModule}, ${t.priority}): „${t.title}“, Alter ${t.ageHours}h, Status ${t.status}, SLA-Risiko: ${t.slaBreachRisk ? "Ja" : "Nein"}.`;
       defaultFindings = [`Zuständiger Berater: ${t.consultant} · Mandant: ${t.client_code}.`];
     } else {
       defaultSummary = `Beleg ${docId} wurde in der CAP-Datenbank nicht gefunden. Bitte Belegnummer prüfen.`;
@@ -442,7 +442,7 @@ async function executeSapCopilot(dbEntities, question, clientCode) {
       `${criticalStocks.length} kritische EWM-Bestände, ${blockedIsu.length} IS-U Meter-to-Cash BPEM-Fälle (${blockedIsuSum.toLocaleString("de-DE")} €) ` +
       `und ${slaRiskCount} SLA-kritische P1-Tickets. Alle ${createdOrActive.length} differenzierten Handlungsvorschläge warten auf Berater-Freigabe.`;
     defaultFindings = [
-      `SAP IS-U / BPEM: ${blockedIsu.length} Fälle (${blockedIsuSum.toLocaleString("de-DE")} €) – Plausibilitätsfehler (>35 %) werden als Kontrollablesung (EL28) statt blindem Freigeben eingestuft.`,
+      `SAP IS-U / BPEM: ${blockedIsu.length} Fälle (${blockedIsuSum.toLocaleString("de-DE")} €). Plausibilitätsfehler (>35 %) gehen in die Kontrollablesung (EL28) statt in die blinde Freigabe.`,
       `SAP MM: ${delayedOrders.length} Bestellungen offen (höchster Verzug: ${delayedOrders[0] ? `${delayedOrders[0].poNumber}, ${delayedOrders[0].delayDays}T` : "0"}).`,
       `SAP EWM: ${criticalStocks.length} Materialien unter Sicherheitsbestand (${criticalStocks[0] ? `${criticalStocks[0].materialId}: ${criticalStocks[0].availableQty}/${criticalStocks[0].safetyStock} ${criticalStocks[0].unit}` : "stabil"}).`,
       `Consulting Delivery: ${slaRiskCount} P1-Tickets mit SLA-Risiko (${slaTickets.length} offen).`,
@@ -470,7 +470,7 @@ async function executeSapCopilot(dbEntities, question, clientCode) {
     summary,
     "",
     "Empfohlene nächste Schritte (4-Augen-Freigabe erforderlich):",
-    ...createdOrActive.map((p, i) => `${i + 1}. ${p.title} — ${p.estimatedImpact}`),
+    ...createdOrActive.map((p, i) => `${i + 1}. ${p.title} (${p.estimatedImpact})`),
     "",
     "Quelle: SAP Consulting AI Hub (Clean-Core CAP Read-Only Analyse)",
   ].join("\n");

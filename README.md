@@ -4,7 +4,7 @@
 
 Dieses Projekt zeigt praxisnah, wie ein SAP-Beratungshaus KI-Agenten nach **SAP Clean-Core-Prinzipien** (ohne Modifikation des ERP-Kerns) in bestehende S/4HANA- und SAP-IS-U-Geschäftsprozesse integriert: **fragen- & belegspezifisches Read-Only Tool-Calling**, **fachlich korrekte BPEM-Entscheidungsregeln**, **Human-in-the-Loop Freigabe (4-Augen-Prinzip)** vor jeder Buchung und ein **revisionssicheres Audit-Log**.
 
-> **Prozessberatung & Fachkonzept:** Das vollständige 1-Seiter-Lösungskonzept inkl. Entscheidungsmatrix und 7 Abnahmetestfällen (`TC-01`–`TC-07`) liegt unter [`docs/Loesungskonzept_KI_Meter_to_Cash.md`](docs/Loesungskonzept_KI_Meter_to_Cash.md).
+> **Fachkonzept & Testmatrix:** Das kurze Lösungskonzept mit Entscheidungsmatrix und 7 Abnahmetests (`TC-01` bis `TC-07`) liegt in [`docs/Loesungskonzept_KI_Meter_to_Cash.md`](docs/Loesungskonzept_KI_Meter_to_Cash.md).
 
 ---
 
@@ -23,7 +23,7 @@ Unplausible Zählerstandssprünge (`> 35 %` Abweichung wie `ISU-2026-901` mit `+
 ## Praktischer Nutzen im Beratungsalltag & Live-UI
 
 ### 1. SAP Fiori Horizon Cockpit (Live-Prozesskette & Modul-Risiko)
-Live-KPIs über OData V4 (`getDashboardKpis`) für drei Beratungsmandanten (**RuhrLogistik GmbH** – EWM/MM, **Rhein-Ruhr Energieversorgung AG** – S/4HANA Utilities / IS-U, **Westfalen Industriewerke** – MM/SD), eine klickbare **Live Meter-to-Cash Prozesskette** je BPEM-Phase sowie ein **Modul-Risiko-Balkendiagramm**.
+Live-KPIs über OData V4 (`getDashboardKpis`) für drei fiktive Beratungskunden (**RuhrLogistik GmbH** für EWM/MM, **Rhein-Ruhr Energieversorgung AG** für S/4HANA Utilities / IS-U und **Westfalen Industriewerke** für MM/SD), eine klickbare **Meter-to-Cash Prozesskette** und ein **Modul-Risiko-Balkendiagramm**.
 
 ![SAP Fiori Cockpit](docs/screenshots/01_sap_cockpit.png)
 

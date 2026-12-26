@@ -45,7 +45,7 @@
           <span class="kpi-label">SAP MM · Bestellungen</span>
           <span class="kpi-dot dot-crit"></span>
         </div>
-        <div class="kpi-value" id="kpiOrders">–</div>
+        <div class="kpi-value" id="kpiOrders">...</div>
         <div class="kpi-sub" id="kpiOrdersSub">Lade…</div>
       </div>
       <div class="kpi-card" data-jump="processes">
@@ -53,7 +53,7 @@
           <span class="kpi-label">SAP EWM · Lager</span>
           <span class="kpi-dot dot-warn"></span>
         </div>
-        <div class="kpi-value" id="kpiStocks">–</div>
+        <div class="kpi-value" id="kpiStocks">...</div>
         <div class="kpi-sub">Unter Mindestbestand</div>
       </div>
       <div class="kpi-card" data-jump="processes">
@@ -61,7 +61,7 @@
           <span class="kpi-label">SAP IS-U · Meter-to-Cash</span>
           <span class="kpi-dot dot-blue"></span>
         </div>
-        <div class="kpi-value" id="kpiIsu">–</div>
+        <div class="kpi-value" id="kpiIsu">...</div>
         <div class="kpi-sub" id="kpiIsuSub">Blockiert</div>
       </div>
       <div class="kpi-card" data-jump="copilot">
@@ -69,7 +69,7 @@
           <span class="kpi-label">4-Augen-Freigaben</span>
           <span class="kpi-dot dot-slate"></span>
         </div>
-        <div class="kpi-value" id="kpiProposals">–</div>
+        <div class="kpi-value" id="kpiProposals">...</div>
         <div class="kpi-sub" id="kpiAuditsSub">0 KI-Läufe</div>
       </div>
     </section>
@@ -79,14 +79,14 @@
       <!-- 1-Glance Story & Live-Demo Strip (Top of Cockpit) -->
       <div class="card hero-strip">
         <div class="hero-copy">
-          <div class="hero-kicker">Clean-Core Prototyp · SAP IS-U / MM / EWM</div>
-          <h1>KI prüft SAP-Fälle read-only — Buchung nur nach Berater-Freigabe.</h1>
+          <div class="hero-kicker">Clean-Core Prototyp für SAP IS-U, MM und EWM</div>
+          <h1>Der Copilot prüft SAP-Fälle nur lesend. Gebucht wird erst nach deiner Freigabe.</h1>
           <div class="hero-steps">
-            <span><strong>1.</strong> Live-OData lesen</span>
+            <span><strong>1.</strong> Live-Daten lesen</span>
             <span class="sep">›</span>
             <span><strong>2.</strong> BPEM-Regeln prüfen</span>
             <span class="sep">›</span>
-            <span><strong>3.</strong> 4-Augen buchen &amp; exportieren</span>
+            <span><strong>3.</strong> Freigeben &amp; exportieren</span>
           </div>
         </div>
         <div class="hero-actions">
@@ -154,12 +154,12 @@
             <div class="card-head">
               <h2>KI-Ergebnis</h2>
               <div class="head-badges">
-                <span class="tag tag-intent hidden" id="copilotIntentBadge">–</span>
+                <span class="tag tag-intent hidden" id="copilotIntentBadge"></span>
                 <span class="tag" id="copilotModeBadge">Bereit</span>
               </div>
             </div>
             <p id="copilotSummary" class="summary-text muted">
-              Button oben klicken – Agent liest Live-Daten und schlägt prüfbare Aktionen vor.
+              Klick oben auf einen Fall. Der Agent liest die Live-Daten aus und schlägt passende nächste Schritte vor.
             </p>
             <ul id="copilotFindings" class="findings-list"></ul>
 
@@ -176,7 +176,7 @@
             </div>
 
             <p class="limitations-strip">
-              Demo-Daten (SQLite/CAP, <code>@readonly</code>) · Sprünge &gt;35 % = Kontrollablesung (EL28), nie blinde Freigabe.
+              Hinweis: Demo-Daten auf SQLite/CAP (<code>@readonly</code>). Zählerstandssprünge über 35 % werden als Kontrollablesung (EL28) markiert und nie blind freigegeben.
             </p>
           </div>
 
@@ -263,9 +263,9 @@
             <img src="/docs/diagrams/clean_core_btp_architecture.png" alt="SAP BTP Clean-Core Architekturdiagramm" />
           </figure>
           <ul class="arch-list">
-            <li><strong>Zero Core Mod:</strong> KI &amp; BPEM-Logik entkoppelt auf BTP (CAP).</li>
-            <li><strong>Fachkonzept:</strong> 1-Seiter + 7 Abnahmetests (<code>TC-01</code>–<code>TC-07</code>).</li>
-            <li><strong>Betrieb:</strong> <code>@readonly</code>, <code>mta.yaml</code>, Non-Root Docker, 11 CAP-Tests.</li>
+            <li><strong>Clean Core:</strong> KI- und BPEM-Logik läuft sauber getrennt auf der BTP (CAP).</li>
+            <li><strong>Fachkonzept:</strong> Kurzes Lösungskonzept plus 7 Abnahmetests (<code>TC-01</code> bis <code>TC-07</code>).</li>
+            <li><strong>Technik:</strong> OData <code>@readonly</code>, <code>mta.yaml</code>, Non-Root Docker und 11 CAP-Tests.</li>
           </ul>
           <div class="odata-links">
             <a href="/odata/v4/consulting/$metadata" target="_blank" rel="noreferrer">$metadata</a>
