@@ -8,7 +8,7 @@
     "watch": "cds watch",
     "build": "cds build --production",
     "test": "node --test test/*.test.js",
-    "lint": "cds compile db srv --to json > nul || cds compile db srv --to json > /dev/null"
+    "lint": "node -e \"require('child_process').execSync('npx cds compile db srv --to json', {stdio:'ignore'})\""
   },
   "dependencies": {
     "@cap-js/sqlite": "^2.0.0",

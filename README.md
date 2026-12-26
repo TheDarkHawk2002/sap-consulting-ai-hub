@@ -4,7 +4,7 @@
 
 Dieses Projekt zeigt praxisnah, wie ein SAP-Beratungshaus KI-Agenten nach **SAP Clean-Core-Prinzipien** (ohne Modifikation des ERP-Kerns) in bestehende S/4HANA- und SAP-IS-U-Geschäftsprozesse integriert: **fragen- & belegspezifisches Read-Only Tool-Calling**, **fachlich korrekte BPEM-Entscheidungsregeln**, **Human-in-the-Loop Freigabe (4-Augen-Prinzip)** vor jeder Buchung und ein **revisionssicheres Audit-Log**.
 
-> **Prozessberatung & Fachkonzept:** Das vollständige 1-Seiter-Lösungskonzept inkl. Entscheidungsmatrix und 6 Abnahmetestfällen (`TC-01`–`TC-06`) liegt unter [`docs/Loesungskonzept_KI_Meter_to_Cash.md`](docs/Loesungskonzept_KI_Meter_to_Cash.md).
+> **Prozessberatung & Fachkonzept:** Das vollständige 1-Seiter-Lösungskonzept inkl. Entscheidungsmatrix und 7 Abnahmetestfällen (`TC-01`–`TC-07`) liegt unter [`docs/Loesungskonzept_KI_Meter_to_Cash.md`](docs/Loesungskonzept_KI_Meter_to_Cash.md).
 
 ---
 
@@ -53,7 +53,7 @@ Zeigt Architekturdiagramm, IS-U BPEM-Entscheidungsfluss sowie die On-Stack **ABA
 - **SAP Framework:** SAP Cloud Application Programming Model (`@sap/cds`), CDS-Datenmodell (`db/schema.cds`), OData V4, Fiori Elements Annotations (`srv/annotations.cds`), SAP BTP `mta.yaml`
 - **KI-Engineering & Governance:** Intent-/Beleg-Routing Agent (`srv/agent/sapAgent.js`), differenzierte IS-U BPEM-Regeln, Human-in-the-Loop `AIProposals`, Audit-Log (`AgentAuditLogs`), kopierbare Kunden-Statusmail (`consultantDraft`)
 - **Prozessberatung & ABAP-Brücke:** 1-Seiter-Fachkonzept & Testmatrix (`docs/Loesungskonzept_KI_Meter_to_Cash.md`), ABAP Cloud CDS View Entities (`abap-reference/`)
-- **Qualität & Betrieb:** **9 automatisierte CAP- & Geschäftsprozess-Tests** (`@cap-js/cds-test` + `node:test`), Non-Root `Dockerfile`, `docker-compose.yml`, GitHub Actions CI
+- **Qualität & Betrieb:** **10 automatisierte CAP-, Security- (`@readonly`) & Geschäftsprozess-Tests** (`@cap-js/cds-test` + `node:test`), Non-Root `Dockerfile` (`node:22-slim`), `docker-compose.yml`, GitHub Actions CI
 
 ---
 

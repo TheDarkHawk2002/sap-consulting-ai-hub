@@ -120,25 +120,51 @@ module.exports = cds.service.impl(async function () {
 
   this.on("resetDemoData", async () => {
     await UPDATE(PurchaseOrders)
-      .set({ approvalStatus: "PENDING", criticality: 1 })
-      .where({ poNumber: { in: ["4500018410", "4500018415", "4500018427"] } });
+      .set({ approvalStatus: "PENDING", criticality: 1, notes: "Kritischer Verzug - Scanner-Ausfall im Lager" })
+      .where({ poNumber: "4500018410" });
     await UPDATE(PurchaseOrders)
-      .set({ approvalStatus: "PENDING", criticality: 2 })
+      .set({ approvalStatus: "PENDING", criticality: 1, notes: "Wartet auf Freigabe für Rollout Q2" })
+      .where({ poNumber: "4500018415" });
+    await UPDATE(PurchaseOrders)
+      .set({ approvalStatus: "PENDING", criticality: 1, notes: "Lieferantenrückstand - Eskalation empfohlen" })
+      .where({ poNumber: "4500018427" });
+    await UPDATE(PurchaseOrders)
+      .set({ approvalStatus: "PENDING", criticality: 2, notes: "Teillieferung eingetroffen - Rest offen" })
       .where({ poNumber: "4500018412" });
     await UPDATE(WarehouseStocks).set({ availableQty: 4, stockStatus: "CRITICAL", criticality: 1 }).where({ materialId: "MAT-10042" });
     await UPDATE(WarehouseStocks).set({ availableQty: 9, stockStatus: "CRITICAL", criticality: 1 }).where({ materialId: "MAT-10088" });
     await UPDATE(WarehouseStocks).set({ availableQty: 18, stockStatus: "CRITICAL", criticality: 1 }).where({ materialId: "MAT-20310" });
     await UPDATE(MeterToCashCases)
-      .set({ status: "BLOCKED", processStep: "PLAUSIBILITY", criticality: 1 })
+      .set({
+        status: "BLOCKED",
+        processStep: "PLAUSIBILITY",
+        recommendedAction: "Kontrollablesung / Schätzung (EL28) – NICHT blind freigeben",
+        criticality: 1,
+      })
       .where({ caseId: "ISU-2026-901" });
     await UPDATE(MeterToCashCases)
-      .set({ status: "BLOCKED", processStep: "MAKO_CLARIFICATION", criticality: 1 })
+      .set({
+        status: "BLOCKED",
+        processStep: "MAKO_CLARIFICATION",
+        recommendedAction: "UTILMD-Klärfall (BPEM/EMMA) mit Frist <24h an Netzbetreiber senden",
+        criticality: 1,
+      })
       .where({ caseId: "ISU-2026-909" });
     await UPDATE(MeterToCashCases)
-      .set({ status: "BLOCKED", processStep: "METER_SWAP", criticality: 2 })
+      .set({
+        status: "BLOCKED",
+        processStep: "METER_SWAP",
+        recommendedAction: "Geräte-Stammdaten (EG31) prüfen & nach Plausibilität freigeben",
+        criticality: 2,
+      })
       .where({ caseId: "ISU-2026-904" });
     await UPDATE(MeterToCashCases)
-      .set({ status: "BLOCKED", processStep: "PLAUSIBILITY", criticality: 2 })
+      .set({
+        status: "BLOCKED",
+        processStep: "PLAUSIBILITY",
+        recommendedAction: "Verbrauch plausibel – Freigabe zur Abrechnung (ERCH) empfohlen",
+        criticality: 2,
+      })
       .where({ caseId: "ISU-2026-915" });
     await UPDATE(ConsultingTickets)
       .set({ status: "OPEN", slaBreachRisk: true, criticality: 1 })

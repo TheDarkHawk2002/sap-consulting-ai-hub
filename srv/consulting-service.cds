@@ -2,13 +2,15 @@ using { sap.consulting.ai as db } from '../db/schema';
 
 @path: '/odata/v4/consulting'
 service ConsultingService {
-  entity Clients           as projection on db.Clients;
-  entity PurchaseOrders    as projection on db.PurchaseOrders;
-  entity WarehouseStocks   as projection on db.WarehouseStocks;
-  entity MeterToCashCases  as projection on db.MeterToCashCases;
-  entity ConsultingTickets as projection on db.ConsultingTickets;
-  entity AIProposals       as projection on db.AIProposals;
-  entity AgentAuditLogs    as projection on db.AgentAuditLogs;
+  // Clean-Core Governance: Entities are strictly @readonly over OData V4.
+  // State changes are ONLY permitted through audited Human-in-the-Loop actions below.
+  @readonly entity Clients           as projection on db.Clients;
+  @readonly entity PurchaseOrders    as projection on db.PurchaseOrders;
+  @readonly entity WarehouseStocks   as projection on db.WarehouseStocks;
+  @readonly entity MeterToCashCases  as projection on db.MeterToCashCases;
+  @readonly entity ConsultingTickets as projection on db.ConsultingTickets;
+  @readonly entity AIProposals       as projection on db.AIProposals;
+  @readonly entity AgentAuditLogs    as projection on db.AgentAuditLogs;
 
   type ToolTraceItem {
     step          : Integer;

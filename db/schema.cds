@@ -100,7 +100,7 @@ entity AIProposals : cuid, managed {
   clientCode      : String(12);
   targetEntity    : String(40)  not null; // PurchaseOrders | WarehouseStocks | MeterToCashCases | ConsultingTickets
   targetKey       : String(30)  not null;
-  actionType      : String(40)  not null; // APPROVE_PO | REPLENISH_STOCK | RELEASE_ISU_BLOCK | ESCALATE_TICKET
+  actionType      : String(40)  not null; // APPROVE_PO | REPLENISH_STOCK | REQUEST_CHECK_READING | OPEN_MAKO_CLARIFICATION | VERIFY_METER_SWAP | RELEASE_ISU_BLOCK | ESCALATE_TICKET
   title           : String(160) not null;
   rationale       : String(500) not null;
   estimatedImpact : String(120);
@@ -115,7 +115,7 @@ entity AIProposals : cuid, managed {
  */
 entity AgentAuditLogs : cuid, managed {
   question        : String(400) not null;
-  clientScope     : String(20) default 'ALL';
+  clientScope     : String(48) default 'ALL';
   mode            : String(30) not null; // local_sap_agent | openai_sap_agent
   latencyMs       : Integer not null;
   toolsExecuted   : Integer not null;

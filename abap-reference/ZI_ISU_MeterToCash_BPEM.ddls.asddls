@@ -1,3 +1,6 @@
+/* Konzeptionelle Clean-Core CDS-Projektion für SAP IS-U / S/4HANA Utilities.
+   Hinweis: Im produktiven IS-U erfolgt die Objektverknüpfung von EMMA_CASE zu
+   EVER/EABL/ERCH über EMMA_CASE_OBJ bzw. den typisierten Objekt-Key (OBJKEY). */
 @AccessControl.authorizationCheck: #CHECK
 @EndUserText.label: 'SAP IS-U Meter-to-Cash BPEM Clarification View (Clean Core)'
 @Metadata.allowExtensions: true

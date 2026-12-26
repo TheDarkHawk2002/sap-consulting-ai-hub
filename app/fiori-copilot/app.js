@@ -5,6 +5,16 @@ let currentTab = "cockpit";
 let lastIsuCases = [];
 let lastConsultantDraft = "";
 
+/** Escape all dynamic strings before interpolating into innerHTML (prevents stored/reflected DOM XSS). */
+function escapeHtml(val) {
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function showToast(msg, isError = false) {
   const el = document.getElementById("toast");
   el.textContent = msg;
@@ -34,13 +44,13 @@ function eur(v) {
 }
 
 function statusBadge(val) {
-  const s = String(val || "");
-  if (["CRITICAL", "BLOCKED", "P1", "REJECTED"].includes(s)) return `<span class="badge b-crit">${s}</span>`;
-  if (["PENDING", "PENDING_APPROVAL", "LOW", "OPEN", "ESCALATED", "P2", "CHECK_READING"].includes(s))
-    return `<span class="badge b-warn">${s}</span>`;
-  if (["APPROVED", "OK", "REORDERED", "RELEASED", "RESOLVED"].includes(s)) return `<span class="badge b-ok">${s}</span>`;
-  if (["MAKO_SENT"].includes(s)) return `<span class="badge b-info">${s}</span>`;
-  return `<span class="badge b-info">${s}</span>`;
+  const raw = String(val || "");
+  const safe = escapeHtml(raw);
+  if (["CRITICAL", "BLOCKED", "P1", "REJECTED"].includes(raw)) return `<span class="badge b-crit">${safe}</span>`;
+  if (["PENDING", "PENDING_APPROVAL", "LOW", "OPEN", "ESCALATED", "P2", "CHECK_READING"].includes(raw))
+    return `<span class="badge b-warn">${safe}</span>`;
+  if (["APPROVED", "OK", "REORDERED", "RELEASED", "RESOLVED"].includes(raw)) return `<span class="badge b-ok">${safe}</span>`;
+  return `<span class="badge b-info">${safe}</span>`;
 }
 
 function switchTab(tabId) {
@@ -57,20 +67,20 @@ function switchTab(tabId) {
 
 function renderM2cChain(isuList) {
   const stages = [
-    { key: "PLAUSIBILITY", code: "EL28 · EABL", name: "Plausibilität", filter: (c) => c.processStep === "PLAUSIBILITY" },
-    { key: "MAKO_CLARIFICATION", code: "EMMA · UTILMD", name: "MaKo / BPEM", filter: (c) => c.processStep === "MAKO_CLARIFICATION" },
-    { key: "METER_SWAP", code: "EG31 · iMSys", name: "Gerätewechsel", filter: (c) => c.processStep === "METER_SWAP" },
+    { key: "PLAUSIBILITY", code: "01 · EL28", name: "Plausibilität", filter: (c) => c.processStep === "PLAUSIBILITY" },
+    { key: "MAKO_CLARIFICATION", code: "02 · EMMA", name: "MaKo / BPEM", filter: (c) => c.processStep === "MAKO_CLARIFICATION" },
+    { key: "METER_SWAP", code: "03 · EG31", name: "Gerätewechsel", filter: (c) => c.processStep === "METER_SWAP" },
     {
       key: "BILLING",
-      code: "ERCH · INVOIC",
-      name: "Abrechnungsbereit",
+      code: "04 · ERCH",
+      name: "Abrechnung",
       filter: (c) => ["BILLING_READY", "INVOICED"].includes(c.processStep) || c.status === "RELEASED",
     },
   ];
 
   const wrap = document.getElementById("m2cChainWrap");
   wrap.innerHTML = stages
-    .map((st) => {
+    .map((st, idx) => {
       const items = (isuList || []).filter(st.filter);
       const sum = items.reduce((acc, x) => acc + Number(x.blockedAmount || 0), 0);
       const hasBlocked = items.some((x) => x.status === "BLOCKED");
@@ -82,13 +92,14 @@ function renderM2cChain(isuList) {
             : hasBlocked
               ? "stage-warn"
               : "stage-ok";
+      const chevron = idx < stages.length - 1 ? `<div class="m2c-arrow" aria-hidden="true">›</div>` : "";
       return `
         <div class="m2c-stage ${cls}" data-jump="processes" title="Zur BPEM-Liste wechseln">
           <div class="m2c-step-code">${st.code}</div>
           <div class="m2c-step-name">${st.name}</div>
           <div class="m2c-step-count">${items.length} ${items.length === 1 ? "Fall" : "Fälle"}</div>
           <div class="m2c-step-eur">${eur(sum)}</div>
-        </div>`;
+        </div>${chevron}`;
     })
     .join("");
 
@@ -103,28 +114,28 @@ function renderRiskChart(kpis) {
   const maxEur = Math.max(mmVal, isuVal, 1);
   const rows = [
     {
-      label: `SAP MM · Lieferverzug (${kpis.delayedOrdersCount} Bestellungen)`,
+      label: `SAP MM · Lieferverzug (${Number(kpis.delayedOrdersCount || 0)} Bestellungen)`,
       valueText: eur(mmVal),
       pct: Math.max(8, Math.round((mmVal / maxEur) * 100)),
       cls: "bar-crit",
     },
     {
-      label: `SAP IS-U · Blockierter Cashflow (${kpis.blockedIsuCount} BPEM-Fälle)`,
+      label: `SAP IS-U · Blockierter Cashflow (${Number(kpis.blockedIsuCount || 0)} BPEM-Fälle)`,
       valueText: eur(isuVal),
       pct: Math.max(8, Math.round((isuVal / maxEur) * 100)),
       cls: "bar-blue",
     },
     {
       label: `SAP EWM · Kritische Lagerbestände`,
-      valueText: `${kpis.criticalStocksCount} Materialien`,
+      valueText: `${Number(kpis.criticalStocksCount || 0)} Materialien`,
       pct: Math.min(100, Math.max(10, Number(kpis.criticalStocksCount || 0) * 22)),
       cls: "bar-warn",
     },
     {
       label: `Consulting Delivery · SLA-kritische Tickets`,
-      valueText: `${kpis.slaRiskTicketsCount} P1-Risiken`,
+      valueText: `${Number(kpis.slaRiskTicketsCount || 0)} P1-Risiken`,
       pct: Math.min(100, Math.max(10, Number(kpis.slaRiskTicketsCount || 0) * 35)),
-      cls: "bar-purple",
+      cls: "bar-slate",
     },
   ];
 
@@ -133,8 +144,8 @@ function renderRiskChart(kpis) {
       (r) => `
       <div class="bar-row">
         <div class="bar-meta">
-          <span>${r.label}</span>
-          <span class="mono">${r.valueText}</span>
+          <span>${escapeHtml(r.label)}</span>
+          <span class="mono">${escapeHtml(r.valueText)}</span>
         </div>
         <div class="bar-track"><div class="bar-fill ${r.cls}" style="width:${r.pct}%"></div></div>
       </div>`
@@ -218,9 +229,10 @@ async function copyConsultantDraft() {
 }
 
 async function loadAll() {
-  const filterQ = currentClient !== "ALL" ? `&$filter=client_code eq '${currentClient}'` : "";
+  const safeClient = encodeURIComponent(currentClient);
+  const filterQ = currentClient !== "ALL" ? `&$filter=client_code eq '${safeClient}'` : "";
   const [kpis, clients, orders, stocks, isu, tickets, proposals, audits] = await Promise.all([
-    odataGet(`/getDashboardKpis(clientCode='${currentClient}')`),
+    odataGet(`/getDashboardKpis(clientCode='${safeClient}')`),
     odataGet(`/Clients?$orderby=code asc`),
     odataGet(`/PurchaseOrders?$orderby=delayDays desc${filterQ}`),
     odataGet(`/WarehouseStocks?$orderby=criticality asc,availableQty asc${filterQ}`),
@@ -264,11 +276,11 @@ async function loadAll() {
         ${clients.value
           .map(
             (c) => `<tr>
-              <td><strong>${c.name}</strong> <span class="mono muted">(${c.code})</span></td>
-              <td>${c.industry}</td>
-              <td class="mono">${c.sapSystem}</td>
-              <td>${c.region}</td>
-              <td class="mono">${c.slaHours}h</td>
+              <td><strong>${escapeHtml(c.name)}</strong> <span class="mono muted">(${escapeHtml(c.code)})</span></td>
+              <td>${escapeHtml(c.industry)}</td>
+              <td class="mono">${escapeHtml(c.sapSystem)}</td>
+              <td>${escapeHtml(c.region)}</td>
+              <td class="mono">${Number(c.slaHours || 0)}h</td>
             </tr>`
           )
           .join("")}
@@ -282,10 +294,10 @@ async function loadAll() {
         ${tickets.value
           .map(
             (t) => `<tr>
-              <td class="mono">${t.ticketId}</td>
-              <td><span class="tag">${t.sapModule}</span></td>
+              <td class="mono">${escapeHtml(t.ticketId)}</td>
+              <td><span class="tag">${escapeHtml(t.sapModule)}</span></td>
               <td>${statusBadge(t.priority)}</td>
-              <td>${t.title}</td>
+              <td>${escapeHtml(t.title)}</td>
               <td>${statusBadge(t.status)}</td>
             </tr>`
           )
@@ -324,14 +336,14 @@ async function loadAll() {
                   ? `<span class="mono">${deadline}h</span>`
                   : `<span class="muted">–</span>`;
             return `<tr>
-              <td class="mono"><strong>${m.caseId}</strong></td>
-              <td class="mono">${m.meteringPoint}</td>
-              <td><span class="tag">${m.bpemCategory}</span></td>
+              <td class="mono"><strong>${escapeHtml(m.caseId)}</strong></td>
+              <td class="mono">${escapeHtml(m.meteringPoint)}</td>
+              <td><span class="tag">${escapeHtml(m.bpemCategory)}</span></td>
               <td>${devBadge}</td>
               <td>${makoCell}</td>
               <td class="mono">${eur(m.blockedAmount)}</td>
               <td>${statusBadge(m.status)}</td>
-              <td>${m.recommendedAction}</td>
+              <td>${escapeHtml(m.recommendedAction)}</td>
             </tr>`;
           })
           .join("")}
@@ -346,11 +358,11 @@ async function loadAll() {
         ${orders.value
           .map(
             (o) => `<tr>
-              <td class="mono"><strong>${o.poNumber}</strong></td>
-              <td>${o.vendorName}</td>
-              <td class="mono">${o.plant}</td>
+              <td class="mono"><strong>${escapeHtml(o.poNumber)}</strong></td>
+              <td>${escapeHtml(o.vendorName)}</td>
+              <td class="mono">${escapeHtml(o.plant)}</td>
               <td class="mono">${eur(o.netValueEur)}</td>
-              <td class="mono">${o.delayDays > 0 ? `${o.delayDays} T` : "0 T"}</td>
+              <td class="mono">${Number(o.delayDays || 0) > 0 ? `${Number(o.delayDays)} T` : "0 T"}</td>
               <td>${statusBadge(o.approvalStatus)}</td>
             </tr>`
           )
@@ -365,9 +377,9 @@ async function loadAll() {
         ${stocks.value
           .map(
             (s) => `<tr>
-              <td><strong>${s.materialId}</strong><br/><span class="muted">${s.materialName}</span></td>
-              <td class="mono">${s.plant}/${s.storageLocation}</td>
-              <td class="mono">${s.availableQty} / ${s.safetyStock} ${s.unit}</td>
+              <td><strong>${escapeHtml(s.materialId)}</strong><br/><span class="muted">${escapeHtml(s.materialName)}</span></td>
+              <td class="mono">${escapeHtml(s.plant)}/${escapeHtml(s.storageLocation)}</td>
+              <td class="mono">${Number(s.availableQty || 0)} / ${Number(s.safetyStock || 0)} ${escapeHtml(s.unit)}</td>
               <td>${statusBadge(s.stockStatus)}</td>
             </tr>`
           )
@@ -388,12 +400,12 @@ async function loadAll() {
             ${audits.value
               .map(
                 (a) => `<tr>
-                  <td class="mono"><span class="badge b-info">${a.mode}</span></td>
-                  <td class="mono">${a.clientScope}</td>
-                  <td class="mono">${a.toolsExecuted}</td>
-                  <td class="mono">${a.proposalsCount}</td>
-                  <td class="mono">${a.latencyMs} ms</td>
-                  <td>${a.question}</td>
+                  <td class="mono"><span class="badge b-info">${escapeHtml(a.mode)}</span></td>
+                  <td class="mono">${escapeHtml(a.clientScope)}</td>
+                  <td class="mono">${Number(a.toolsExecuted || 0)}</td>
+                  <td class="mono">${Number(a.proposalsCount || 0)}</td>
+                  <td class="mono">${Number(a.latencyMs || 0)} ms</td>
+                  <td>${escapeHtml(a.question)}</td>
                 </tr>`
               )
               .join("")}
@@ -412,18 +424,18 @@ function renderProposals(list) {
       (p) => `
       <div class="proposal-item">
         <div class="proposal-top">
-          <div class="proposal-title">${p.title}</div>
+          <div class="proposal-title">${escapeHtml(p.title)}</div>
           ${statusBadge(p.status)}
         </div>
         <div class="proposal-meta">
-          ${p.rationale} · <strong>Effekt:</strong> ${p.estimatedImpact || "–"}
+          ${escapeHtml(p.rationale)} · <strong>Effekt:</strong> ${escapeHtml(p.estimatedImpact || "–")}
         </div>
         <div class="proposal-actions">
           ${
             p.status === "PENDING_APPROVAL"
-              ? `<button class="btn-approve" data-approve="${p.ID}">Freigeben &amp; in SAP buchen</button>
-                 <button class="btn-reject" data-reject="${p.ID}">Ablehnen</button>`
-              : `<span class="muted">Geprüft von ${p.reviewedBy || "Berater"}: ${p.reviewNote || p.status}</span>`
+              ? `<button class="btn-approve" data-approve="${escapeHtml(p.ID)}">Freigeben &amp; in SAP buchen</button>
+                 <button class="btn-reject" data-reject="${escapeHtml(p.ID)}">Ablehnen</button>`
+              : `<span class="muted">Geprüft von ${escapeHtml(p.reviewedBy || "Berater")}: ${escapeHtml(p.reviewNote || p.status)}</span>`
           }
         </div>
       </div>`
@@ -485,7 +497,7 @@ async function runCopilot(customQuestion) {
     document.getElementById("copilotSummary").textContent = res.summary;
     document.getElementById("copilotSummary").classList.remove("muted");
     document.getElementById("copilotFindings").innerHTML = (res.findings || [])
-      .map((f) => `<li>${f}</li>`)
+      .map((f) => `<li>${escapeHtml(f)}</li>`)
       .join("");
 
     if (res.consultantDraft) {
@@ -499,10 +511,10 @@ async function runCopilot(customQuestion) {
         (t) => `
         <div class="trace-item">
           <div class="trace-head">
-            <span>#${t.step} ${t.toolName}()</span>
-            <span>${t.recordsFound} Zeilen · ${t.durationMs} ms</span>
+            <span>#${Number(t.step)} ${escapeHtml(t.toolName)}()</span>
+            <span>${Number(t.recordsFound)} Zeilen · ${Number(t.durationMs)} ms</span>
           </div>
-          <div class="trace-preview">Entity: ${t.odataEntity} | ${t.preview}</div>
+          <div class="trace-preview">Entity: ${escapeHtml(t.odataEntity)} | ${escapeHtml(t.preview)}</div>
         </div>`
       )
       .join("");

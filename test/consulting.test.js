@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const cds = require("@sap/cds");
 
-const { GET, POST } = cds.test(__dirname + "/..");
+const { GET, POST, PATCH, DELETE } = cds.test(__dirname + "/..");
 
 test("1. OData V4 $metadata and enriched SAP IS-U / MM entities are accessible", async () => {
   const meta = await GET("/odata/v4/consulting/$metadata");
@@ -156,7 +156,7 @@ test("8. TC-06 rejectProposal marks proposal REJECTED without mutating underlyin
   assert.equal(isu.data.status, "BLOCKED");
 });
 
-test("9. Health endpoint & resetDemoData cleanly restore initial SAP state", async () => {
+test("9. Health endpoint & resetDemoData cleanly restore initial SAP state & recommendedAction", async () => {
   const health = await GET("/health");
   assert.equal(health.status, 200);
   assert.equal(health.data.status, "ok");
@@ -167,4 +167,16 @@ test("9. Health endpoint & resetDemoData cleanly restore initial SAP state", asy
 
   const isu901 = await GET("/odata/v4/consulting/MeterToCashCases('ISU-2026-901')");
   assert.equal(isu901.data.status, "BLOCKED");
+  assert.match(isu901.data.recommendedAction, /NICHT blind freigeben/);
+});
+
+test("10. TC-07 Clean-Core Governance: @readonly blocks direct OData PATCH & DELETE (HTTP 405)", async () => {
+  await assert.rejects(
+    () => PATCH("/odata/v4/consulting/PurchaseOrders('4500018415')", { approvalStatus: "APPROVED" }),
+    (err) => err?.response?.status === 405 || err?.status === 405
+  );
+  await assert.rejects(
+    () => DELETE("/odata/v4/consulting/MeterToCashCases('ISU-2026-901')"),
+    (err) => err?.response?.status === 405 || err?.status === 405
+  );
 });
