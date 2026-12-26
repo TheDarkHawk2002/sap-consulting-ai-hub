@@ -1,0 +1,10 @@
+services:
+  sap-cap-hub:
+    build: .
+    container_name: sap-consulting-ai-hub
+    ports:
+      - "4004:4004"
+    environment:
+      - PORT=4004
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+    restart: unless-stopped

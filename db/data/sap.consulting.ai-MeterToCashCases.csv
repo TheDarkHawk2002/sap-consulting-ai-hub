@@ -1,0 +1,5 @@
+caseId;client_code;meteringPoint;customerSegment;issueType;blockedAmount;daysBlocked;status;criticality
+ISU-2026-901;RHEINEN;DE0001454512300000000000000184211;Industrie;Plausibilitätsfehler (Zählerstandssprung);38450.00;11;BLOCKED;1
+ISU-2026-904;RHEINEN;DE0001454512300000000000000291044;Gewerbe;Abrechnungssperre nach Zählerwechsel;14920.00;6;BLOCKED;2
+ISU-2026-909;RHEINEN;DE0001454512300000000000000334910;Industrie;MaKo-Stammdatenkonflikt (UTILMD);27600.00;9;BLOCKED;1
+ISU-2026-912;RHEINEN;DE0001454512300000000000000412008;Haushalt;Abschlagsanpassung geprüft;680.00;0;RELEASED;3

@@ -1,0 +1,39 @@
+{
+  "name": "sap-consulting-ai-hub",
+  "version": "1.0.0",
+  "description": "Clean-Core SAP BTP CAP Side-by-Side Extension with Governed Tool-Calling AI Copilot for SAP Consulting (MM/EWM, IS-U Meter-to-Cash & Delivery)",
+  "repository": "https://github.com/TheDarkHawk2002/sap-consulting-ai-hub",
+  "scripts": {
+    "start": "cds-serve",
+    "watch": "cds watch",
+    "build": "cds build --production",
+    "test": "node --test test/*.test.js",
+    "lint": "cds compile db srv --to json > nul || cds compile db srv --to json > /dev/null"
+  },
+  "dependencies": {
+    "@cap-js/sqlite": "^2.0.0",
+    "@sap/cds": "^9.8.0",
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "cds": {
+    "requires": {
+      "db": {
+        "kind": "sqlite",
+        "credentials": {
+          "url": ":memory:"
+        },
+        "[production]": {
+          "credentials": {
+            "url": "db.sqlite"
+          }
+        }
+      }
+    }
+  },
+  "devDependencies": {
+    "@cap-js/cds-test": "^1.0.2"
+  }
+}

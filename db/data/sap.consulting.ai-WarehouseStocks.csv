@@ -1,0 +1,7 @@
+materialId;client_code;materialName;plant;storageLocation;availableQty;safetyStock;reorderQty;unit;stockStatus;criticality
+MAT-10042;RUHRLOG;Barcode-Scanner Zebra MC9300;DE01;EWM1;4;15;25;ST;CRITICAL;1
+MAT-10088;RUHRLOG;Antriebsriemen Förderband 40mm;DE01;EWM2;9;20;30;ST;CRITICAL;1
+MAT-20310;RHEINEN;Smart-Meter Gateway LTE (BSI);DE03;L010;18;50;80;ST;CRITICAL;1
+MAT-30115;WESTIND;Frequenzumrichter 7.5 kW;DE02;W001;6;10;15;ST;LOW;2
+MAT-10099;RUHRLOG;Europaletten EPAL Typ 1;DE01;EWM1;420;150;200;ST;OK;3
+MAT-30204;WESTIND;Dichtungssatz Standard DIN;DE02;W002;180;60;100;ST;OK;3

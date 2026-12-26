@@ -1,0 +1,13 @@
+managed implementation in class zbp_i_purchaseorder_ai unique;
+strict ( 2 );
+
+define behavior for ZI_PurchaseOrder_AI alias PurchaseOrder
+persistent table ekko
+lock master
+authorization master ( instance )
+{
+  field ( readonly ) PoNumber, CreatedOn;
+
+  // Human-in-the-Loop Action triggered after AI Copilot approval on SAP BTP
+  action ( features : instance ) approvePurchaseOrder result [1] $self;
+}

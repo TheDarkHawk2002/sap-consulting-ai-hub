@@ -1,0 +1,6 @@
+ticketId;client_code;sapModule;title;priority;consultant;ageHours;slaBreachRisk;status;criticality
+INC-8841;RUHRLOG;EWM;RF-Scanner Queue-Stau im Warenausgang Tor 4;P1;M. Weber;11;true;OPEN;1
+INC-8844;RHEINEN;IS-U;Massenabrechnung Industriekunden stoppt bei Plausibilitätsprüfung;P1;S. Lindner;9;true;OPEN;1
+INC-8849;WESTIND;MM;Bestellfreigabe-Workflow (Flexible Workflow) triggert keine E-Mail;P2;K. Becker;19;false;IN_PROGRESS;2
+INC-8852;RUHRLOG;BTP;OData V4 API-Latenz in Side-by-Side Extension prüfen;P2;O. Yakin;5;false;IN_PROGRESS;2
+INC-8855;WESTIND;FI-CO;Kontenfindung Wareneingang Werk DE02 abstimmen;P3;T. Schulz;14;false;OPEN;3

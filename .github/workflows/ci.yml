@@ -1,0 +1,23 @@
+name: SAP Consulting AI Hub CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  cap-build-and-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: npm install
+      - name: Compile SAP CDS models & annotations
+        run: npx cds compile db srv --to json > /dev/null
+      - name: Run SAP CAP OData V4 & AI Governance tests
+        run: npm test
+      - name: Verify Docker image build
+        run: docker build -t sap-consulting-ai-hub:ci .

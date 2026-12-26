@@ -1,0 +1,41 @@
+_schema-version: "3.1"
+ID: sap-consulting-ai-hub
+version: 1.0.0
+description: Clean-Core SAP BTP CAP Side-by-Side Extension with Governed AI Copilot
+
+parameters:
+  enable-parallel-deployments: true
+
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm ci
+        - npx cds build --production
+
+modules:
+  - name: sap-consulting-ai-hub-srv
+    type: nodejs
+    path: gen/srv
+    parameters:
+      buildpack: nodejs_buildpack
+      memory: 256M
+    provides:
+      - name: srv-api
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: sap-consulting-ai-hub-db
+      - name: sap-consulting-ai-hub-auth
+
+resources:
+  - name: sap-consulting-ai-hub-db
+    type: com.sap.xs.hdi-container
+    parameters:
+      service: hana
+      service-plan: hdi-shared
+  - name: sap-consulting-ai-hub-auth
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application

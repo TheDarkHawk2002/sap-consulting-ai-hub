@@ -1,0 +1,4 @@
+code;name;industry;sapSystem;region;slaHours
+RUHRLOG;RuhrLogistik GmbH;Logistik & EWM;S/4HANA 2023 Cloud (EWM/MM);Dortmund;12
+RHEINEN;RheinEnergie Versorger AG;Energiewirtschaft;S/4HANA Utilities (IS-U);Essen;8
+WESTIND;Westfalen Industriewerke;Maschinenbau;S/4HANA On-Premise (MM/SD);Münster;24

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAP Consulting AI Hub · BTP CAP &amp; Fiori Copilot</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- SAP Fiori Horizon Shell Bar -->
+  <header class="shell-bar">
+    <div class="shell-left">
+      <div class="sap-badge">SAP</div>
+      <div class="brand-block">
+        <div class="brand-title">Consulting AI Hub</div>
+        <div class="brand-sub">Clean-Core BTP CAP · OData V4 · Governed AI Copilot</div>
+      </div>
+      <span class="pill pill-live"><span class="dot"></span>CAP OData V4 Live</span>
+    </div>
+
+    <nav class="shell-tabs" role="tablist" aria-label="Hauptnavigation">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="cockpit">Cockpit</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="copilot">KI-Copilot</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="processes">S/4HANA Prozesse</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="governance">Governance &amp; Audit</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="architecture">Clean Core &amp; ABAP RAP</button>
+    </nav>
+
+    <div class="shell-right">
+      <select id="clientFilter" class="client-select" aria-label="Mandant wählen">
+        <option value="ALL">Alle Mandanten (3)</option>
+      </select>
+      <a class="shell-link" href="/odata/v4/consulting/$metadata" target="_blank" rel="noreferrer">$metadata</a>
+      <button id="btnReset" class="btn-ghost" title="Demo-Daten auf Ausgangszustand zurücksetzen">Reset</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="toast" class="toast hidden" role="status"></div>
+
+    <!-- Global Fiori Launchpad KPI Strip -->
+    <section class="kpi-grid" id="kpiGrid">
+      <div class="kpi-card kpi-crit" data-jump="processes">
+        <div class="kpi-label">SAP MM · Offene Bestellungen</div>
+        <div class="kpi-value" id="kpiOrders">–</div>
+        <div class="kpi-sub" id="kpiOrdersSub">Lade OData V4…</div>
+      </div>
+      <div class="kpi-card kpi-warn" data-jump="processes">
+        <div class="kpi-label">SAP EWM · Kritische Bestände</div>
+        <div class="kpi-value" id="kpiStocks">–</div>
+        <div class="kpi-sub">Unter Sicherheitsbestand</div>
+      </div>
+      <div class="kpi-card kpi-info" data-jump="processes">
+        <div class="kpi-label">SAP IS-U · Meter-to-Cash Sperren</div>
+        <div class="kpi-value" id="kpiIsu">–</div>
+        <div class="kpi-sub" id="kpiIsuSub">Blockierter Cashflow</div>
+      </div>
+      <div class="kpi-card kpi-accent" data-jump="copilot">
+        <div class="kpi-label">KI-Governance · Offene Freigaben</div>
+        <div class="kpi-value" id="kpiProposals">–</div>
+        <div class="kpi-sub" id="kpiAuditsSub">Human-in-the-Loop Pflicht</div>
+      </div>
+    </section>
+
+    <!-- TAB 1: COCKPIT -->
+    <section class="tab-panel active" id="tab-cockpit">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>Mandanten-Landschaft (S/4HANA Kunden)</h2>
+            <span class="tag">OData V4 · /Clients</span>
+          </div>
+          <div id="clientsTableWrap" class="table-wrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Consulting Delivery · Offene Tickets</h2>
+            <span class="tag">SLA-Überwachung</span>
+          </div>
+          <div id="cockpitTicketsWrap" class="table-wrap"></div>
+        </div>
+      </div>
+
+      <div class="card cta-banner">
+        <div>
+          <h3>KI-Copilot starten &amp; SAP-Engpässe in 1 Klick prüfen</h3>
+          <p class="muted">
+            Der Agent nutzt 5 geprüfte Read-Only CDS-Tools, erstellt transparente Handlungsvorschläge und bucht erst nach deiner Berater-Freigabe.
+          </p>
+        </div>
+        <button id="btnQuickCopilot" class="btn-primary">KI-Analyse jetzt ausführen</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: SAP KI-COPILOT (JOULE-STYLE) -->
+    <section class="tab-panel" id="tab-copilot">
+      <div class="card">
+        <div class="preset-row">
+          <button class="preset-chip" data-q="Welche kritischen SAP-Engpässe (MM, EWM, IS-U) erfordern heute Berater-Freigabe?">Gesamt-Check (MM/EWM/IS-U)</button>
+          <button class="preset-chip" data-q="Analysiere Lieferverzug in SAP MM und kritische EWM-Lagerbestände bei RuhrLogistik.">Logistik &amp; EWM Fokus</button>
+          <button class="preset-chip" data-q="Welche IS-U Meter-to-Cash Abrechnungssperren blockieren Cashflow bei RheinEnergie?">IS-U Meter-to-Cash</button>
+          <button class="preset-chip" data-q="Welche P1-Consulting-Tickets haben heute akutes SLA-Verletzungsrisiko?">SLA-Risiken</button>
+        </div>
+        <div class="prompt-bar">
+          <input id="copilotInput" type="text" value="Welche kritischen SAP-Engpässe (MM, EWM, IS-U) erfordern heute Berater-Freigabe?" />
+          <button id="btnRunCopilot" class="btn-primary">Copilot ausführen</button>
+        </div>
+      </div>
+
+      <div class="grid-copilot">
+        <div class="stack">
+          <div class="card" id="copilotReportCard">
+            <div class="card-head">
+              <h2>KI-Beraterbericht</h2>
+              <span class="tag" id="copilotModeBadge">Bereit</span>
+            </div>
+            <p id="copilotSummary" class="summary-text muted">
+              Klicke auf „Copilot ausführen“, um die 5 Read-Only SAP CAP Tools live gegen die Datenbank laufen zu lassen.
+            </p>
+            <ul id="copilotFindings" class="findings-list"></ul>
+            <p class="limitations-strip">
+              <strong>Limitationen:</strong> Simuliertes S/4HANA-Datenmodell (SQLite/CAP) · kein produktives ERP-System · Schreibaktionen nur nach Berater-Freigabe.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Human-in-the-Loop Freigabe-Warteschlange</h2>
+              <span class="tag tag-warn">AIProposals · 4-Augen-Prinzip</span>
+            </div>
+            <div id="proposalsList" class="proposals-list">
+              <p class="muted">Noch keine offenen Vorschläge geladen.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Read-Only Tool-Trace</h2>
+            <span class="tag" id="copilotLatency">0 ms</span>
+          </div>
+          <div id="toolTraceList" class="trace-list">
+            <p class="muted">Jeder CDS/OData-Tool-Aufruf erscheint hier mit Latenz und Ergebnis-Vorschau.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: S/4HANA PROCESSES (LIVE ODATA V4) -->
+    <section class="tab-panel" id="tab-processes">
+      <div class="card">
+        <div class="card-head">
+          <h2>SAP MM · Bestellungen (EKKO/EKPO)</h2>
+          <span class="tag">/odata/v4/consulting/PurchaseOrders</span>
+        </div>
+        <div id="mmTableWrap" class="table-wrap"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>SAP EWM · Lagerbestände (MARD)</h2>
+            <span class="tag">/WarehouseStocks</span>
+          </div>
+          <div id="ewmTableWrap" class="table-wrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>SAP IS-U · Meter-to-Cash Fälle</h2>
+            <span class="tag">/MeterToCashCases</span>
+          </div>
+          <div id="isuTableWrap" class="table-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: GOVERNANCE & AUDIT LOG -->
+    <section class="tab-panel" id="tab-governance">
+      <div class="card">
+        <div class="card-head">
+          <h2>Revisionssicheres KI-Audit-Log (EU AI Act / Clean-Core)</h2>
+          <span class="tag">/odata/v4/consulting/AgentAuditLogs</span>
+        </div>
+        <div id="auditTableWrap" class="table-wrap"></div>
+        <p class="limitations-strip">
+          <strong>Governance-Regel:</strong> Der KI-Agent besitzt ausschließlich Leserechte auf Geschäftsdaten. Jede Statusänderung erfordert eine protokollierte Freigabe (`approveProposal` / `rejectProposal`).
+        </p>
+      </div>
+    </section>
+
+    <!-- TAB 5: CLEAN CORE & ABAP RAP -->
+    <section class="tab-panel" id="tab-architecture">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>SAP BTP Clean-Core Side-by-Side Architektur</h2>
+            <span class="tag">CAP + OData V4 + Fiori</span>
+          </div>
+          <ul class="arch-list">
+            <li><strong>Zero Core Modification:</strong> Keine Eingriffe in den S/4HANA-Standard – gesamte KI- &amp; Workflow-Logik läuft entkoppelt auf SAP BTP (CAP Node.js).</li>
+            <li><strong>Echtes OData V4 &amp; Fiori Annotations:</strong> Vollständige <code>@UI.LineItem</code> / <code>@UI.SelectionFields</code>-Metadaten in <code>srv/annotations.cds</code>.</li>
+            <li><strong>Human-in-the-Loop Governance:</strong> Trennung von KI-Analyse (Read-Only) und transaktionaler Buchung (<code>approveProposal</code>).</li>
+            <li><strong>BTP Deployment-Ready:</strong> Enthält <code>mta.yaml</code>, <code>Dockerfile</code>, <code>docker-compose.yml</code> und automatisierte CAP-Tests.</li>
+          </ul>
+          <div class="odata-links">
+            <a href="/odata/v4/consulting/$metadata" target="_blank" rel="noreferrer">OData V4 $metadata</a>
+            <a href="/odata/v4/consulting/PurchaseOrders" target="_blank" rel="noreferrer">PurchaseOrders JSON</a>
+            <a href="/odata/v4/consulting/WarehouseStocks" target="_blank" rel="noreferrer">WarehouseStocks JSON</a>
+            <a href="/odata/v4/consulting/MeterToCashCases" target="_blank" rel="noreferrer">MeterToCashCases JSON</a>
+            <a href="/health" target="_blank" rel="noreferrer">/health</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>ABAP Cloud / RAP Äquivalent (S/4HANA On-Stack)</h2>
+            <span class="tag">abap-reference/</span>
+          </div>
+          <pre class="code-box"><code>@AccessControl.authorizationCheck: #CHECK
+@EndUserText.label: 'MM Purchase Order AI Projection'
+define root view entity ZI_PurchaseOrder_AI
+  as select from ekko
+{
+  key ebeln      as PoNumber,
+      lifnr      as VendorId,
+      ekorg      as PurchasingOrg,
+      aedat      as CreatedOn,
+      case when procstat = '02' then 'PENDING'
+           else 'APPROVED' end as ApprovalStatus
+}
+
+// RAP Behavior Definition (BDEF)
+managed implementation in class zbp_i_po_ai unique;
+define behavior for ZI_PurchaseOrder_AI {
+  action approvePurchaseOrder result [1] $self;
+}</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>

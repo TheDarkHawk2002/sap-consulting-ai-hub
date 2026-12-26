@@ -1,0 +1,7 @@
+poNumber;client_code;vendorName;plant;materialGroup;netValueEur;currency;deliveryDate;delayDays;approvalStatus;criticality;notes
+4500018410;RUHRLOG;KION Intralogistik GmbH;DE01;Fördertechnik-Ersatzteile;42850.00;EUR;2026-12-19;7;PENDING;1;Dringende Freigabe für Hochregallager Dortmund erforderlich
+4500018412;WESTIND;Thyssen Antriebstechnik;DE02;Frequenzumrichter;28400.00;EUR;2026-12-22;4;PENDING;2;Lieferant meldet Engpass bei Leistungshalbleitern
+4500018415;RHEINEN;EMH Metering GmbH;DE03;Smart-Meter-Gateways (iMSys);64200.00;EUR;2026-12-18;8;PENDING;1;Rollout-Verzug im Netzgebiet Essen
+4500018419;RUHRLOG;Jungheinrich AG;DE01;Scanner & RF-Terminals;11900.00;EUR;2026-12-29;0;APPROVED;3;Planmäßige Auslieferung bestätigt
+4500018423;WESTIND;Bosch Rexroth AG;DE02;Hydraulikventile;19600.00;EUR;2026-12-30;0;APPROVED;3;Wareneingang für KW 01 eingeplant
+4500018427;RHEINEN;Siemens Energy Grid;DE03;Schaltanlagen-Sensorik;53100.00;EUR;2026-12-21;5;PENDING;1;Freigabe durch Einkaufsleitung ausstehend
