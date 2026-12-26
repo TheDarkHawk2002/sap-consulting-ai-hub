@@ -120,20 +120,21 @@ module.exports = cds.service.impl(async function () {
 
   this.on("resetDemoData", async () => {
     await UPDATE(PurchaseOrders)
-      .set({ approvalStatus: "PENDING", criticality: 1, notes: "Kritischer Verzug - Scanner-Ausfall im Lager" })
+      .set({ approvalStatus: "PENDING", criticality: 1, notes: "Dringende Freigabe für Hochregallager Dortmund erforderlich" })
       .where({ poNumber: "4500018410" });
     await UPDATE(PurchaseOrders)
-      .set({ approvalStatus: "PENDING", criticality: 1, notes: "Wartet auf Freigabe für Rollout Q2" })
+      .set({ approvalStatus: "PENDING", criticality: 1, notes: "Rollout-Verzug im Netzgebiet Essen" })
       .where({ poNumber: "4500018415" });
     await UPDATE(PurchaseOrders)
-      .set({ approvalStatus: "PENDING", criticality: 1, notes: "Lieferantenrückstand - Eskalation empfohlen" })
+      .set({ approvalStatus: "PENDING", criticality: 1, notes: "Freigabe durch Einkaufsleitung ausstehend" })
       .where({ poNumber: "4500018427" });
     await UPDATE(PurchaseOrders)
-      .set({ approvalStatus: "PENDING", criticality: 2, notes: "Teillieferung eingetroffen - Rest offen" })
+      .set({ approvalStatus: "PENDING", criticality: 2, notes: "Lieferant meldet Engpass bei Leistungshalbleitern" })
       .where({ poNumber: "4500018412" });
     await UPDATE(WarehouseStocks).set({ availableQty: 4, stockStatus: "CRITICAL", criticality: 1 }).where({ materialId: "MAT-10042" });
     await UPDATE(WarehouseStocks).set({ availableQty: 9, stockStatus: "CRITICAL", criticality: 1 }).where({ materialId: "MAT-10088" });
     await UPDATE(WarehouseStocks).set({ availableQty: 18, stockStatus: "CRITICAL", criticality: 1 }).where({ materialId: "MAT-20310" });
+    await UPDATE(WarehouseStocks).set({ availableQty: 6, stockStatus: "LOW", criticality: 2 }).where({ materialId: "MAT-30115" });
     await UPDATE(MeterToCashCases)
       .set({
         status: "BLOCKED",
@@ -177,6 +178,7 @@ module.exports = cds.service.impl(async function () {
   this.on("getDashboardKpis", async (req) => {
     const scope = req.data.clientCode && req.data.clientCode !== "ALL" ? req.data.clientCode : "ALL";
     const whereClient = scope === "ALL" ? {} : { client_code: scope };
+    const whereProposal = scope === "ALL" ? { status: "PENDING_APPROVAL" } : { status: "PENDING_APPROVAL", clientCode: scope };
 
     const [clients, delayedOrders, criticalStocks, blockedIsu, slaTickets, pendingProps, audits] = await Promise.all([
       SELECT.from(Clients),
@@ -184,7 +186,7 @@ module.exports = cds.service.impl(async function () {
       SELECT.from(WarehouseStocks).where({ ...whereClient, stockStatus: { in: ["CRITICAL", "LOW"] } }),
       SELECT.from(MeterToCashCases).where({ ...whereClient, status: "BLOCKED" }),
       SELECT.from(ConsultingTickets).where({ ...whereClient, slaBreachRisk: true }),
-      SELECT.from(AIProposals).where({ status: "PENDING_APPROVAL" }),
+      SELECT.from(AIProposals).where(whereProposal),
       SELECT.from(AgentAuditLogs),
     ]);
 

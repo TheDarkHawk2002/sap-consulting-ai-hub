@@ -1,8 +1,10 @@
-managed implementation in class zbp_i_purchaseorder_ai unique;
+/* Clean-Core ABAP Cloud RAP Behavior Definition (Unmanaged Wrapper).
+   Keine direkte Persistenz auf SAP-Standardtabelle EKKO – Buchung delegiert
+   im Handler zbp_i_purchaseorder_ai an das freigegebene SAP-API I_PurchaseOrderTP_2. */
+unmanaged implementation in class zbp_i_purchaseorder_ai unique;
 strict ( 2 );
 
 define behavior for ZI_PurchaseOrder_AI alias PurchaseOrder
-persistent table ekko
 lock master
 authorization master ( instance )
 {

@@ -23,7 +23,7 @@ Unplausible Zählerstandssprünge (`> 35 %` Abweichung wie `ISU-2026-901` mit `+
 ## Praktischer Nutzen im Beratungsalltag & Live-UI
 
 ### 1. SAP Fiori Horizon Cockpit (Live-Prozesskette & Modul-Risiko)
-Live-KPIs über OData V4 (`getDashboardKpis`) für drei Beratungsmandanten (**RuhrLogistik GmbH** – EWM/MM, **RheinEnergie Versorger AG** – S/4HANA Utilities / IS-U, **Westfalen Industriewerke** – MM/SD), eine klickbare **Live Meter-to-Cash Prozesskette** je BPEM-Phase sowie ein **Modul-Risiko-Balkendiagramm**.
+Live-KPIs über OData V4 (`getDashboardKpis`) für drei Beratungsmandanten (**RuhrLogistik GmbH** – EWM/MM, **Rhein-Ruhr Energieversorgung AG** – S/4HANA Utilities / IS-U, **Westfalen Industriewerke** – MM/SD), eine klickbare **Live Meter-to-Cash Prozesskette** je BPEM-Phase sowie ein **Modul-Risiko-Balkendiagramm**.
 
 ![SAP Fiori Cockpit](docs/screenshots/01_sap_cockpit.png)
 
@@ -53,7 +53,7 @@ Zeigt Architekturdiagramm, IS-U BPEM-Entscheidungsfluss sowie die On-Stack **ABA
 - **SAP Framework:** SAP Cloud Application Programming Model (`@sap/cds`), CDS-Datenmodell (`db/schema.cds`), OData V4, Fiori Elements Annotations (`srv/annotations.cds`), SAP BTP `mta.yaml`
 - **KI-Engineering & Governance:** Intent-/Beleg-Routing Agent (`srv/agent/sapAgent.js`), differenzierte IS-U BPEM-Regeln, Human-in-the-Loop `AIProposals`, Audit-Log (`AgentAuditLogs`), kopierbare Kunden-Statusmail (`consultantDraft`)
 - **Prozessberatung & ABAP-Brücke:** 1-Seiter-Fachkonzept & Testmatrix (`docs/Loesungskonzept_KI_Meter_to_Cash.md`), ABAP Cloud CDS View Entities (`abap-reference/`)
-- **Qualität & Betrieb:** **10 automatisierte CAP-, Security- (`@readonly`) & Geschäftsprozess-Tests** (`@cap-js/cds-test` + `node:test`), Non-Root `Dockerfile` (`node:22-slim`), `docker-compose.yml`, GitHub Actions CI
+- **Qualität & Betrieb:** **11 automatisierte CAP-, Mandanten-, Security- (`@readonly`) & Geschäftsprozess-Tests** (`@cap-js/cds-test` + `node:test`), Non-Root `Dockerfile` (`node:22-slim`), `docker-compose.yml`, GitHub Actions CI
 
 ---
 

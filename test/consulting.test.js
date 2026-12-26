@@ -180,3 +180,28 @@ test("10. TC-07 Clean-Core Governance: @readonly blocks direct OData PATCH & DEL
     (err) => err?.response?.status === 405 || err?.status === 405
   );
 });
+
+test("11. Multi-tenant isolation & 0-IS-U-case edge case (RUHRLOG has no IS-U cases or RHEINEN proposals)", async () => {
+  // Create a RHEINEN IS-U proposal first
+  await POST("/odata/v4/consulting/askCopilot", {
+    question: "Warum ist ISU-2026-901 gesperrt?",
+    clientCode: "RHEINEN",
+  });
+
+  // RUHRLOG KPIs must stay strictly isolated from RHEINEN proposals & IS-U blocks
+  const ruhrKpis = await GET("/odata/v4/consulting/getDashboardKpis(clientCode='RUHRLOG')");
+  assert.equal(ruhrKpis.status, 200);
+  assert.equal(ruhrKpis.data.blockedIsuCount, 0);
+  assert.equal(ruhrKpis.data.pendingProposalsCount, 0);
+
+  // Asking IS-U question scoped to RUHRLOG must produce clean 0-case copy (no broken '0 Fall (–)' text)
+  const emptyIsu = await POST("/odata/v4/consulting/askCopilot", {
+    question: "Welche IS-U Meter-to-Cash BPEM-Fälle sind offen?",
+    clientCode: "RUHRLOG",
+  });
+  assert.equal(emptyIsu.status, 200);
+  assert.equal(emptyIsu.data.detectedIntent, "ISU_M2C");
+  assert.match(emptyIsu.data.summary, /Keine offenen blockierten BPEM-Fälle/);
+
+  await POST("/odata/v4/consulting/resetDemoData", {});
+});

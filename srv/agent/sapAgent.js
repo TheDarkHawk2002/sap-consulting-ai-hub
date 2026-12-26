@@ -409,13 +409,22 @@ async function executeSapCopilot(dbEntities, question, clientCode) {
       defaultFindings = [`Geprüfte ID: ${docId} (0 Treffer).`];
     }
   } else if (intent === "ISU_M2C") {
-    const urgentMako = blockedIsu.filter((c) => Number(c.makoDeadlineHours) <= 24);
-    const jumps = blockedIsu.filter((c) => Number(c.deviationPct) > 35);
-    defaultSummary = `IS-U Meter-to-Cash Fokus (${blockedIsu.length} blockierte Fälle, ${blockedIsuSum.toLocaleString("de-DE")} €): ${urgentMako.length} Fall mit dringender MaKo-Frist ≤24h (${urgentMako[0]?.caseId || "–"}) und ${jumps.length} extremer Zählerstandssprung (+${jumps[0]?.deviationPct || 0} %), der bewusst NICHT blind freigegeben wird.`;
-    defaultFindings = blockedIsu.map(
-      (c) =>
-        `${c.caseId} (${c.bpemCategory}): +${c.deviationPct} % Abw. · ${Number(c.blockedAmount).toLocaleString("de-DE")} € · Frist ${c.makoDeadlineHours}h → ${c.recommendedAction}`
-    );
+    if (blockedIsu.length === 0) {
+      defaultSummary = `IS-U Meter-to-Cash Fokus (${scope}): Keine offenen blockierten BPEM-Fälle im gewählten Mandanten.`;
+      defaultFindings = [`Geprüfter Mandant: ${scope} · 0 offene Abrechnungssperren.`];
+    } else {
+      const urgentMako = blockedIsu.filter((c) => Number(c.makoDeadlineHours) <= 24);
+      const jumps = blockedIsu.filter((c) => Number(c.deviationPct) > 35);
+      const parts = [];
+      if (urgentMako.length > 0) parts.push(`${urgentMako.length} Fall mit dringender MaKo-Frist ≤24h (${urgentMako[0].caseId})`);
+      if (jumps.length > 0) parts.push(`${jumps.length} extremer Zählerstandssprung (+${jumps[0].deviationPct} %, bewusst NICHT blind freigegeben)`);
+      const detail = parts.length > 0 ? `: ${parts.join(" und ")}.` : ".";
+      defaultSummary = `IS-U Meter-to-Cash Fokus (${blockedIsu.length} blockierte Fälle, ${blockedIsuSum.toLocaleString("de-DE")} €)${detail}`;
+      defaultFindings = blockedIsu.map(
+        (c) =>
+          `${c.caseId} (${c.bpemCategory}): +${c.deviationPct} % Abw. · ${Number(c.blockedAmount).toLocaleString("de-DE")} € · Frist ${c.makoDeadlineHours}h → ${c.recommendedAction}`
+      );
+    }
   } else if (intent === "LOGISTICS_EWM" || intent === "MM_ORDERS") {
     defaultSummary = `Logistik & Beschaffung (${scope}): ${delayedOrders.length} offene MM-Bestellungen (${delayedSum.toLocaleString("de-DE")} €) und ${criticalStocks.length} kritische EWM-Bestände unter Sicherheitsbestand.`;
     defaultFindings = [

@@ -246,6 +246,7 @@ async function copyConsultantDraft() {
 async function loadAll() {
   const safeClient = encodeURIComponent(currentClient);
   const filterQ = currentClient !== "ALL" ? `&$filter=client_code eq '${safeClient}'` : "";
+  const proposalFilterQ = currentClient !== "ALL" ? `&$filter=clientCode eq '${safeClient}'` : "";
   const [kpis, clients, orders, stocks, isu, tickets, proposals, audits] = await Promise.all([
     odataGet(`/getDashboardKpis(clientCode='${safeClient}')`),
     odataGet(`/Clients?$orderby=code asc`),
@@ -253,7 +254,7 @@ async function loadAll() {
     odataGet(`/WarehouseStocks?$orderby=criticality asc,availableQty asc${filterQ}`),
     odataGet(`/MeterToCashCases?$orderby=makoDeadlineHours asc,blockedAmount desc${filterQ}`),
     odataGet(`/ConsultingTickets?$orderby=priority asc,ageHours desc${filterQ}`),
-    odataGet(`/AIProposals?$orderby=createdAt desc`),
+    odataGet(`/AIProposals?$orderby=createdAt desc${proposalFilterQ}`),
     odataGet(`/AgentAuditLogs?$orderby=createdAt desc&$top=15`),
   ]);
 
@@ -339,10 +340,11 @@ async function loadAll() {
         ${lastIsuCases
           .map((m) => {
             const dev = Number(m.deviationPct || 0);
+            const devFmt = dev.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
             const devBadge =
               dev > 35
-                ? `<span class="badge b-crit">+${dev.toFixed(1)} %</span>`
-                : `<span class="mono">+${dev.toFixed(1)} %</span>`;
+                ? `<span class="badge b-crit">+${devFmt} %</span>`
+                : `<span class="mono">+${devFmt} %</span>`;
             const deadline = Number(m.makoDeadlineHours || 0);
             const makoCell =
               m.status === "BLOCKED" && deadline > 0 && deadline <= 24
@@ -569,6 +571,10 @@ document.getElementById("btnQuickCopilot").addEventListener("click", () => {
   void runCopilot("Welche IS-U Meter-to-Cash BPEM-Fälle und MaKo-Fristen blockieren Cashflow?");
 });
 document.getElementById("btnQuickDocCase").addEventListener("click", () => {
+  if (currentClient !== "ALL" && currentClient !== "RHEINEN") {
+    currentClient = "ALL";
+    document.getElementById("clientFilter").value = "ALL";
+  }
   switchTab("copilot");
   void runCopilot("Warum ist ISU-2026-901 gesperrt und was soll ich tun?");
 });

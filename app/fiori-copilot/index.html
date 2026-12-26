@@ -265,7 +265,7 @@
           <ul class="arch-list">
             <li><strong>Zero Core Mod:</strong> KI &amp; BPEM-Logik entkoppelt auf BTP (CAP).</li>
             <li><strong>Fachkonzept:</strong> 1-Seiter + 7 Abnahmetests (<code>TC-01</code>–<code>TC-07</code>).</li>
-            <li><strong>Betrieb:</strong> <code>@readonly</code>, <code>mta.yaml</code>, Non-Root Docker, 10 CAP-Tests.</li>
+            <li><strong>Betrieb:</strong> <code>@readonly</code>, <code>mta.yaml</code>, Non-Root Docker, 11 CAP-Tests.</li>
           </ul>
           <div class="odata-links">
             <a href="/odata/v4/consulting/$metadata" target="_blank" rel="noreferrer">$metadata</a>
@@ -325,10 +325,11 @@ define root view entity ZI_PurchaseOrder_AI
            else 'APPROVED' end as ApprovalStatus
 }
 
-// RAP Behavior Definition (BDEF)
-managed implementation in class zbp_i_po_ai unique;
+// Clean-Core Unmanaged RAP BDEF (delegiert an freigegebenes SAP API I_PurchaseOrderTP_2)
+unmanaged implementation in class zbp_i_purchaseorder_ai unique;
+strict ( 2 );
 define behavior for ZI_PurchaseOrder_AI {
-  action approvePurchaseOrder result [1] $self;
+  action ( features : instance ) approvePurchaseOrder result [1] $self;
 }</code></pre>
           </div>
         </div>
