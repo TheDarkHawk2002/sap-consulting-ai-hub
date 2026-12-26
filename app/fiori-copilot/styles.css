@@ -242,6 +242,7 @@ code {
   transition: all 0.15s ease;
 }
 .btn-hero-ghost:hover { background: rgba(255, 255, 255, 0.16); color: #fff; border-color: #93c5fd; }
+.link-btn { text-decoration: none; display: inline-flex; align-items: center; }
 
 .compact-card { padding: 14px 18px; }
 .btn-sm { padding: 5px 11px; font-size: 11.5px; }

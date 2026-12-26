@@ -578,6 +578,22 @@ document.getElementById("btnQuickDocCase").addEventListener("click", () => {
   switchTab("copilot");
   void runCopilot("Warum ist ISU-2026-901 gesperrt und was soll ich tun?");
 });
+document.getElementById("btnHeroCopilotIsu").addEventListener("click", () => {
+  void runCopilot("Welche IS-U Meter-to-Cash BPEM-Fälle und MaKo-Fristen blockieren Cashflow?");
+});
+document.getElementById("btnHeroCopilotDoc").addEventListener("click", () => {
+  if (currentClient !== "ALL" && currentClient !== "RHEINEN") {
+    currentClient = "ALL";
+    document.getElementById("clientFilter").value = "ALL";
+  }
+  void runCopilot("Warum ist ISU-2026-901 gesperrt und was soll ich tun?");
+});
+document.getElementById("btnHeroExportCsv").addEventListener("click", exportBpemCsv);
+document.getElementById("btnHeroToCopilot").addEventListener("click", () => switchTab("copilot"));
+document.getElementById("btnHeroGovRun").addEventListener("click", () => {
+  switchTab("copilot");
+  void runCopilot("Welche IS-U Meter-to-Cash BPEM-Fälle und MaKo-Fristen blockieren Cashflow?");
+});
 document.getElementById("btnToggleDraft").addEventListener("click", () => {
   const pre = document.getElementById("copilotDraftPreview");
   const isHidden = pre.classList.toggle("hidden");

@@ -134,6 +134,24 @@
 
     <!-- TAB 2: SAP KI-COPILOT -->
     <section class="tab-panel" id="tab-copilot">
+      <div class="card hero-strip">
+        <div class="hero-copy">
+          <div class="hero-kicker">Governed KI-Copilot (Read-Only Tool-Calling)</div>
+          <h1>Stell eine Frage oder prüfe einen Beleg. Gebucht wird erst nach deiner 4-Augen-Freigabe.</h1>
+          <div class="hero-steps">
+            <span><strong>1.</strong> Intent &amp; Beleg erkennen</span>
+            <span class="sep">›</span>
+            <span><strong>2.</strong> CDS-Tools ausführen</span>
+            <span class="sep">›</span>
+            <span><strong>3.</strong> Vorschläge prüfen &amp; Mail kopieren</span>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button id="btnHeroCopilotIsu" class="btn-primary">IS-U / BPEM prüfen</button>
+          <button id="btnHeroCopilotDoc" class="btn-hero-ghost">Beleg ISU-2026-901</button>
+        </div>
+      </div>
+
       <div class="card compact-card">
         <div class="preset-row">
           <button class="preset-chip chip-focus" data-q="Warum ist ISU-2026-901 gesperrt und was soll ich tun?">Einzelbeleg ISU-2026-901 (+218 %)</button>
@@ -205,6 +223,24 @@
 
     <!-- TAB 3: S/4HANA PROCESSES -->
     <section class="tab-panel" id="tab-processes">
+      <div class="card hero-strip">
+        <div class="hero-copy">
+          <div class="hero-kicker">Live SAP OData V4 Geschäftsdaten</div>
+          <h1>Alle IS-U BPEM-Fälle, MM-Bestellungen und EWM-Bestände live auf einen Blick.</h1>
+          <div class="hero-steps">
+            <span><strong>1.</strong> MaKo-Fristen &amp; Sprünge sehen</span>
+            <span class="sep">›</span>
+            <span><strong>2.</strong> Direktzugriff per @readonly gesperrt</span>
+            <span class="sep">›</span>
+            <span><strong>3.</strong> Als Excel-CSV exportieren</span>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button id="btnHeroExportCsv" class="btn-primary">CSV-Export (Excel)</button>
+          <button id="btnHeroToCopilot" class="btn-hero-ghost">Zur KI-Triage</button>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-head">
           <h2>SAP IS-U · BPEM-Klärungsliste (EMMA / EL28 / ERCH)</h2>
@@ -237,15 +273,28 @@
 
     <!-- TAB 4: GOVERNANCE & AUDIT -->
     <section class="tab-panel" id="tab-governance">
+      <div class="card hero-strip">
+        <div class="hero-copy">
+          <div class="hero-kicker">EU AI Act &amp; SAP Clean-Core Governance</div>
+          <h1>Kein blinder Schreibzugriff. Jeder KI-Lauf und jede Freigabe wird sauber protokolliert.</h1>
+          <div class="hero-steps">
+            <span><strong>1.</strong> Agent strikt Read-Only</span>
+            <span class="sep">›</span>
+            <span><strong>2.</strong> OData @readonly (HTTP 405)</span>
+            <span class="sep">›</span>
+            <span><strong>3.</strong> Revisionssicheres Audit-Log</span>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button id="btnHeroGovRun" class="btn-primary">KI-Lauf starten</button>
+          <a class="btn-hero-ghost link-btn" href="/odata/v4/consulting/AgentAuditLogs" target="_blank" rel="noreferrer">Audit JSON</a>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-head">
-          <h2>KI-Governance &amp; Audit-Log</h2>
+          <h2>Audit-Log aller KI-Läufe</h2>
           <span class="tag">/AgentAuditLogs</span>
-        </div>
-        <div class="gov-strip">
-          <div class="gov-pill"><strong>1.</strong> Agent strikt Read-Only</div>
-          <div class="gov-pill"><strong>2.</strong> OData <code>@readonly</code> (HTTP 405 bei PATCH/DELETE)</div>
-          <div class="gov-pill"><strong>3.</strong> Jede Freigabe revisionssicher protokolliert</div>
         </div>
         <div id="auditTableWrap" class="table-wrap"></div>
       </div>
@@ -253,6 +302,24 @@
 
     <!-- TAB 5: ARCHITEKTUR & ABAP -->
     <section class="tab-panel" id="tab-architecture">
+      <div class="card hero-strip">
+        <div class="hero-copy">
+          <div class="hero-kicker">SAP BTP Side-by-Side &amp; ABAP Cloud</div>
+          <h1>Entkoppelte BTP CAP Architektur ohne Core-Modifikation plus ABAP RAP Referenz.</h1>
+          <div class="hero-steps">
+            <span><strong>1.</strong> S/4HANA Core bleibt sauber</span>
+            <span class="sep">›</span>
+            <span><strong>2.</strong> BTP CAP &amp; OData V4</span>
+            <span class="sep">›</span>
+            <span><strong>3.</strong> 11 automatisierte Tests</span>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <a class="btn-primary link-btn" href="/odata/v4/consulting/$metadata" target="_blank" rel="noreferrer">OData $metadata</a>
+          <a class="btn-hero-ghost link-btn" href="/health" target="_blank" rel="noreferrer">Healthcheck</a>
+        </div>
+      </div>
+
       <div class="grid-2">
         <div class="card">
           <div class="card-head">
