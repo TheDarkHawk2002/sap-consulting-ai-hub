@@ -8,7 +8,7 @@
     "watch": "cds watch",
     "build": "cds build --production",
     "test": "node --test test/*.test.js",
-    "lint": "node -e \"require('child_process').execSync('npx cds compile db srv --to json', {stdio:'ignore'})\""
+    "lint": "node -e \"require('@sap/cds').load(['db','srv']).then(m=>{console.log('CDS OK:',Object.keys(m.definitions).length,'definitions')})\""
   },
   "dependencies": {
     "@cap-js/sqlite": "^2.0.0",

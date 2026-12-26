@@ -16,7 +16,7 @@ jobs:
       - name: Install dependencies
         run: npm install
       - name: Compile SAP CDS models & annotations
-        run: npx cds compile db srv --to json > /dev/null
+        run: npm run lint
       - name: Run SAP CAP OData V4 & AI Governance tests
         run: npm test
       - name: Verify Docker image build
